@@ -111,9 +111,9 @@ window.portfolioChat = (() => {
       intro: ['{You can email Biswajit at|Reach Biswajit at} biswajit-mohapatra@hotmail.com or call +91 933-782-0819.'],
       detail: ['{His LinkedIn and GitHub profiles are in|You can find his LinkedIn and GitHub profiles in} the Contact section.']
     },
-    'Location and opportunities': {
-      intro: ['{Biswajit|Biswajit Mohapatro} is based in Bengaluru, India, and is open to travel.'],
-      detail: ['He {is interested in|welcomes conversations about} senior, lead and forward-deployed AI roles.']
+    'Location and travel': {
+      intro: ['{Biswajit|Biswajit Mohapatro} is based in Bengaluru, India.'],
+      detail: ['He {is happy to travel|is open to travel}.']
     },
     'Production AI skills': {
       intro: ['{Biswajit lists|His portfolio lists} MLflow for experiment tracking and model registration.'],

@@ -114,26 +114,8 @@
       pointer-events: none;
     }
     .intro { position: relative; width: 50%; }
-    .status {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: #474843;
-      font: 500 .75rem/1.5 var(--mono);
-      text-transform: uppercase;
-      letter-spacing: .095em;
-    }
-    .status::before {
-      content: '';
-      width: 8px;
-      height: 8px;
-      margin-left: 4px;
-      background: #29885d;
-      border-radius: 50%;
-      box-shadow: 0 0 0 4px #dceee2;
-    }
     h1 {
-      margin: 27px 0 25px -.055em;
+      margin: 0 0 25px -.055em;
       font-weight: 650;
       font-size: clamp(60px, 7.15vw, 6.65rem);
       letter-spacing: -.065em;
@@ -143,7 +125,7 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      font-size: clamp(1.3rem, 1.95vw, 1.825rem);
+      font-size: clamp(1.18rem, 1.95vw, 1.825rem);
       font-weight: 500;
       color: var(--ink);
       line-height: 1.3;
@@ -417,9 +399,8 @@
       .resume { min-height: 38px; font-size: .82rem; padding-inline: 13px; }
       .hero-inner { padding: 45px 0 0; }
       .intro { width: 100%; }
-      .status { font-size: .7rem; }
-      h1 { font-size: min(15.6vw, 5.4rem); margin-block: 21px; }
-      .role { font-size: 1.28rem; gap: 11px; }
+      h1 { font-size: min(15.6vw, 5.4rem); margin-block: 0 21px; }
+      .role { font-size: min(1.28rem, 5.1vw); gap: 11px; }
       .role::before { width: 27px; }
       .lead { margin-top: 13px; line-height: 1.58; }
       .actions { margin-top: 23px; gap: 10px; }
@@ -521,9 +502,8 @@
     <section class="hero" aria-label="Introduction">
       <div class="wrap hero-inner">
         <div class="intro">
-          <p class="status">Open to opportunities</p>
           <h1>Biswajit<br> Mohapatro<span>.</span></h1>
-          <p class="role">Senior AI Engineer</p>
+          <p class="role">Senior AI Engineer · ICC Takeda</p>
           <p class="lead">I build AI systems that help pharma teams prevent overpayments, plan staffing and protect sensitive data.</p>
           <div class="actions">
             <a class="button primary" href="#projects">View projects <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
@@ -920,7 +900,7 @@
     <section class="section" id="contact">
       <div class="wrap">
         <h2>Get in touch<span>.</span></h2>
-        <p>I’m open to senior, lead and forward-deployed AI roles where I can work directly with users. I’m based in Bengaluru and happy to travel.</p>
+        <p>I’m based in Bengaluru and happy to travel.</p>
         <a class="email" href="mailto:biswajit-mohapatra@hotmail.com">biswajit-mohapatra@hotmail.com</a>
         <div class="links">
           <a href="https://github.com/biswa-mohapatro" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -993,9 +973,9 @@
       </div>
     </div>
   </dialog>
-  <script defer src="./assistant/evidence.js?v=8"></script>
+  <script defer src="./assistant/evidence.js?v=11"></script>
   <script defer src="./assistant/search.js?v=9"></script>
-  <script defer src="./assistant/conversation.js?v=10"></script>
+  <script defer src="./assistant/conversation.js?v=11"></script>
   <script defer src="./assistant/ui.js?v=10"></script>
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();

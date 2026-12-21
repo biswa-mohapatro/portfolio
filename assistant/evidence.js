@@ -65,9 +65,9 @@ window.portfolioEvidence = (() => {
   add('contact', 'Contact Biswajit',
     'Email Biswajit at biswajit-mohapatra@hotmail.com or call +91 933-782-0819. His LinkedIn and GitHub profiles are in the Contact section.',
     'contact|email|phone|reach|linkedin|call|contact details|e mail|mobile number', false);
-  add('contact', 'Location and opportunities',
-    'Biswajit is based in Bengaluru, India, is open to travel and is interested in senior, lead and forward-deployed AI roles.',
-    'location|based|where is|bangalore|bengaluru|india|travel|opportunities|available|availability|open to|looking for|hire|interested in|next role|role preferences', false);
+  add('contact', 'Location and travel',
+    'Biswajit is based in Bengaluru, India, and is happy to travel.',
+    'location|based|where is|bangalore|bengaluru|india|travel', false);
   add('experience', 'Career path',
     'Biswajit started at Iamneo in 2022, moved into AI consulting at Ernst & Young in 2024 and joined Takeda as Senior AI Engineer in October 2025.',
     'timeline|work history|employment history|career path|career progression|past roles|past experience|previous roles|previously|previous companies|employers|companies|who has he worked for|where has he worked|where did he work|how many years|work experience', false);

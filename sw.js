@@ -1,5 +1,5 @@
 // GitHub Pages project scope. Bump the shell revision when shipping asset changes.
-const shell = 'bm-portfolio-shell-10';
+const shell = 'bm-portfolio-shell-11';
 const assets = ['index.html', 'assistant/inter.woff2', 'assistant/style.css',
   'assistant/evidence.js', 'assistant/search.js', 'assistant/ui.js',
   'assistant/engine.js', 'assistant/generate.js', 'assistant/conversation.js', 'assistant/model/tokenizers.mjs', 'assistant/model/ort.mjs', 'Biswajit Mohapatra - AI Engineer AI FDE.pdf'];
