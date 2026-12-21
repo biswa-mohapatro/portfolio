@@ -58,6 +58,29 @@ window.portfolioSearch = (() => {
       queries: (role ? lines : [text]).slice(0, 12).map(line => line.slice(0, 600))};
   }
 
+  // Long descriptions often saturate the keyword score. Prefer concrete
+  // combinations of responsibilities over lists of interchangeable tools.
+  function responsibility(fact, q) {
+    const customer = /\b(customers?|clients?|customer facing|client facing)\b/.test(q);
+    const architecture = /\b(architecture|full ?stack|systems? integration|data engineering)\b/.test(q);
+    const delivery = /\b(end to end|rollouts?|productionize|productionise|discovery|scope|measurable outcomes)\b/.test(q);
+    switch (fact.title) {
+      case 'Enterprise AI on Databricks':
+        return architecture && /\b(backend|frontend|typescript|data pipelines|integration)\b/.test(q) ? 3 : 0;
+      case 'Invoice Guard · EY':
+        return customer && delivery && architecture ? 3 : 0;
+      case 'Digital Donor Journey · Takeda':
+        return /\b(text2sql|text to sql|natural language analytics)\b/.test(q) ||
+          (customer && /\b(executives|product adoption|enablement)\b/.test(q)) ? 2 : 0;
+      case 'Retrieval for compliance':
+        return /\b(rag|retrieval augmented generation|vector search)\b/.test(q) &&
+          /\b(evaluation|evaluate|recall|faithfulness|hallucinations?)\b/.test(q) ? 6 : 0;
+      case 'Data Protection · Takeda':
+        return /\b(fine tuning|fine tuned)\b/.test(q) && /\b(production|deployment|deploying)\b/.test(q) ? 4 : 0;
+      default: return 0;
+    }
+  }
+
   function search(plan, scores = []) {
     if (plan.stop) return [];
     const {q, role, hiring, overview} = plan;
@@ -110,7 +133,7 @@ window.portfolioSearch = (() => {
         if (!found.length) return;
         answer = 'Listed skills include ' + found.slice(0, 4).join(' · ') + '.';
       }
-      results.push({fact, answer, topics, rank: Math.min(points, 6) + 3 * semantic, related: !points});
+      results.push({fact, answer, topics, rank: Math.min(points, 6) + 3 * semantic + (role && points ? responsibility(fact, q) : 0), related: !points});
     });
     results.sort((a,b) => b.rank - a.rank);
     // Different aspects of a job should not be pushed out by repeated keywords.

@@ -178,6 +178,8 @@ window.portfolioChat = (() => {
         'Biswajit designed a Databricks workflow that {drafts schedules with a language model|uses a language model to draft schedules} and checks staffing against demand before sending plans to managers in Teams.', 'detail']
     ],
     'Invoice Guard · EY': [
+      [/customer|client|end to end|consulting/, 'Customer delivery and impact',
+        'At EY, Biswajit {worked directly with|partnered with} BioLife to identify why it was paying for repairs under warranty. He led Invoice Guard from discovery through rollout.', 'impact'],
       [/hours|efficiency|automation|manual review/, 'Automating manual review',
         'Biswajit led the rollout of Invoice Guard at EY. Monthly review time {fell|dropped} from 150 hours to under five for 30+ users.', 'impact'],
       [/cost|overpayment|saving|roi|financial|warranty|invoice|business impact/, 'Preventing overpayments',
@@ -224,6 +226,19 @@ window.portfolioChat = (() => {
   function roleFrame(result, q) {
     if (result.related) return;
     const options = frames[result.fact.title] || [];
+    // An architecture requirement calls for the integration story, even if
+    // the job also mentions individual cloud and programming technologies.
+    if (result.fact.title === 'Enterprise AI on Databricks' &&
+        /\b(architecture|full ?stack|systems? integration|data engineering)\b/.test(q) &&
+        /\b(backend|frontend|typescript|data pipelines|integration)\b/.test(q)) {
+      return [null, 'Application architecture',
+        'For Invoice Guard, Biswajit {built|developed} PySpark pipelines on Databricks that use Claude to classify repairs. Separate rules determine warranty coverage.', 'tech'];
+    }
+    if (result.fact.title === 'Retrieval for compliance' && /\b(rag|retrieval augmented generation|vector search)\b/.test(q)
+        && /\b(evaluation|evaluate|recall|faithfulness|hallucinations?)\b/.test(q)) {
+      return [null, 'Retrieval and evaluation',
+        'At EY, Biswajit designed SOP Navigator with AWS Bedrock and Databricks Vector Search so compliance teams could {ask questions about|query} operating procedures.', 'impact'];
+    }
     // Prefer cues matched to this particular example over the rest of the JD.
     const own = result.topics.join(' ');
     if (result.fact.title === 'Digital Donor Journey · Takeda' && /buy in|production funding|product discovery/.test(q)) {

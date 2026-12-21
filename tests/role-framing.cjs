@@ -23,3 +23,16 @@ test('job text cannot change the forecast or add qualifications', () => {
   assert.match(answer, /240\+.*forecasts.*\$1\.74M/);
   assert.doesNotMatch(answer, /90M|perfect fit|CobaltBlue/);
 });
+
+test('long roles surface paired responsibilities ahead of general technology lists', () => {
+  const common = 'Customer-facing AI engineering. Databricks, cloud, AWS, Azure, Python, SQL, TypeScript and data pipelines. ';
+  const cases = [
+    ['Build RAG with evaluation, fine-tuning for production and text2sql.', ['Retrieval for compliance', 'Data Protection', 'Digital Donor Journey']],
+    ['Own end-to-end customer delivery and backend architecture. Work with executives on adoption and business impact.', ['Invoice Guard', 'Enterprise AI on Databricks', 'Digital Donor Journey']]
+  ];
+  for (const [requirements, expected] of cases) {
+    const query = plan(common + requirements, true);
+    const titles = search(query).slice(0, 3).map(r => r.fact.title);
+    for (const title of expected) assert(titles.some(t => t.startsWith(title)), titles.join(', '));
+  }
+});
