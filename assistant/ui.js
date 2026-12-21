@@ -11,7 +11,6 @@
   const status = get('.engine-status');
   const toggle = get('.model-toggle');
   const options = get('#model-options');
-  const install = get('.install');
   const {plan, search, passages} = window.portfolioSearch;
   const site = ['https:', 'http:'].includes(location.protocol);
   const sources = {
@@ -29,46 +28,53 @@
     body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - 14;
   }
 
-  // Local model is opt-in. Keyword retrieval remains available during installation.
-  let previous, engine, ready = false, nextId = 0;
+  // First opening either tool starts AI. The worker processes queued questions after setup.
+  let attempted = false, previous, engine, ready = false, nextId = 0;
   const requests = new Map();
   const intro = get('.ask-intro p');
-  const searchIntro = intro.textContent;
+  let stalled;
+  function loadingProgress() {
+    clearTimeout(stalled);
+    stalled = setTimeout(() => fail(), 60000);
+  }
   function clearRequests() {
     for (const request of requests.values()) request.finish(null);
     requests.clear();
   }
   function fail(cancelled = false) {
+    clearTimeout(stalled);
     engine?.terminate();
     engine = null;
     ready = false;
     clearRequests();
-    intro.textContent = searchIntro;
+    intro.textContent = 'Search Biswajit’s work, skills and experience. Each example links to its source.';
     status.textContent = cancelled ? 'Portfolio search' : 'AI unavailable · Search only';
-    toggle.textContent = 'Enable AI chat';
-    install.hidden = false;
-    install.textContent = 'Enable on this device · 191 MB';
+    toggle.textContent = cancelled ? 'Resume AI' : 'Retry AI';
   }
   function load() {
-    if (engine) return;
+    if (engine || toggle.hidden) return;
+    attempted = true;
+    loadingProgress();
     try {
       options.hidden = true;
       toggle.setAttribute('aria-expanded', 'false');
       toggle.textContent = 'Cancel';
-      status.textContent = 'Loading AI · Search available';
+      status.textContent = 'Loading AI · 191 MB';
       engine = new Worker('./assistant/engine.js', {type: 'module'});
       engine.onerror = () => fail();
       engine.onmessage = ({data}) => {
         if (data.failed) return fail();
         if (data.backend) {
+          clearTimeout(stalled);
           ready = true;
+          for (const request of requests.values()) request.startTimeout();
           intro.textContent = 'Ask about Biswajit’s work, then follow up on a project, a decision or a result. Each example links to its source.';
           status.textContent = data.cached ? 'AI ready · SmolLM2' : 'AI ready · This session only';
           toggle.textContent = 'Model info';
           get('#model-options p').textContent = 'MiniLM (' + data.backend + ') finds examples. SmolLM2 (WebAssembly) writes replies within a vocabulary of reviewed phrases. Portfolio excerpts are labelled separately. Closing clears the conversation.';
-          install.hidden = true;
         } else if (data.progress) {
-          status.textContent = data.progress < 100 ? 'Loading AI · ' + data.progress + '%' : 'Preparing models…';
+          loadingProgress();
+          status.textContent = data.progress < 100 ? 'Loading AI · 191 MB · ' + data.progress + '%' : 'Preparing models…';
         } else {
           const request = requests.get(data.id);
           if (data.partial !== undefined) return request?.onPartial?.(data.partial);
@@ -80,38 +86,31 @@
     } catch { fail(); }
   }
   function infer(input, onPartial) {
-    if (!ready || input.queries?.length === 0) return Promise.resolve(null);
+    if (!engine || input.queries?.length === 0) return Promise.resolve(null);
     return new Promise(resolve => {
       const id = ++nextId;
-      const timeout = setTimeout(() => fail(), 45000);
-      requests.set(id, {
+      let timeout;
+      const request = {
         onPartial,
+        startTimeout() { timeout = setTimeout(() => fail(), 45000); },
         finish(value) { clearTimeout(timeout); resolve(value); }
-      });
+      };
+      requests.set(id, request);
+      if (ready) request.startTimeout();
       engine.postMessage({id, ...input});
     });
   }
   toggle.onclick = () => {
-    if (engine && !ready) return fail(true);
+    if (!engine) return load();
+    if (!ready) return fail(true);
     options.hidden = !options.hidden;
     toggle.setAttribute('aria-expanded', String(!options.hidden));
   };
-  install.onclick = load;
   if (!site || !window.Worker || !window.WebAssembly) {
     toggle.hidden = true;
     intro.textContent = 'Search Biswajit’s work, skills and experience. Each example links to its source.';
     status.textContent = site ? 'Local keyword search' : 'Local keyword search · AI needs HTTPS or localhost.';
   }
-  async function restore() {
-    if (toggle.hidden || engine) return;
-    try {
-      const cache = 'bm-portfolio-chat-12fd25f7-751bff37-ort1311';
-      if (!await caches.has(cache)) return;
-      const files = await (await caches.open(cache)).keys();
-      if (files.length === 7 && dialog.open) load();
-    } catch { /* Private browsing may disable Cache Storage. */ }
-  }
-
   function changeMode(mode) {
     const isRole = mode === 'role';
     dialog.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
@@ -127,7 +126,7 @@
       changeMode(btn.dataset.open);
       dialog.showModal();
       get('[aria-pressed="true"]').focus();
-      restore();
+      if (!attempted) load();
     };
   }
   dialog.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => changeMode(b.dataset.mode));
@@ -318,6 +317,9 @@
     button.disabled = true;
     if (matchMedia('(max-width: 600px)').matches) field.blur();
     if (!turn.closest('[hidden]')) reveal(turn);
+    if (engine && !ready && !question.stop) {
+      reply.textContent = 'Preparing AI on this device. Your answer will appear here automatically.';
+    }
     const scores = await infer({queries: question.queries});
     if (!turn.isConnected || !dialog.open) return;
     let results = search(question, scores || []);
@@ -331,7 +333,7 @@
       question.follow = true;
     }
     let answer, spec, stream;
-    if (ready && results.length && !question.hiring && !question.stop) {
+    if (ready && results.length && !question.stop) {
       spec = window.portfolioChat.draft(question, results, last, follow);
       if (spec) {
         stream = startReply(reply, question, results);

@@ -7,8 +7,8 @@ loopback HTTP server. A file URL supports basic search only.
 
 ## Generation and safeguards
 
-Search works immediately. **Enable AI chat** downloads about 191 MB on
-request. MiniLM embeds the question or up to 12 excerpts from a role. The
+Opening either tool starts AI automatically. Requests queue during loading.
+The first download is about 191 MB and can be cancelled. MiniLM embeds the question or up to 12 excerpts from a role. The
 ranking in `search.js` applies to passages only. Both tools link back to the
 portfolio. They never produce candidate grades, hiring decisions or gap lists.
 
@@ -24,8 +24,9 @@ enter the answer grammar. This is intentionally narrower than open-ended chat.
 Keep `evidence.js`, the constructions in `conversation.js` and the source
 sections of `index.html` in sync. Every combination of phrases must be factual.
 Preserve projections, pilot scope, accuracy denominators and certification
-status. Direct hiring requests, contact details and other search-only replies
-use excerpts or a neutral handoff. Retrieval can miss context. Missing evidence
+status. Hiring requests show relevant experience. Unsupported or sensitive questions
+get a neutral handoff. Search takes over on unsupported devices, cancellation,
+model errors or 60 seconds without loading progress. Retrieval can miss context. Missing evidence
 should invite a conversation with Biswajit.
 
 ## Privacy and offline use

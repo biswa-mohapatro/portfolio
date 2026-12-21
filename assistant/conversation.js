@@ -103,6 +103,22 @@ window.portfolioChat = (() => {
       intro: ['Biswajit {started at|joined} Iamneo in 2022 and {moved to|went into} AI consulting at EY in 2024.'],
       lead: ['{In October 2025, he joined Takeda|He joined Takeda in October 2025} as {Senior AI Engineer|a Senior AI Engineer}.']
     },
+    'Education': {
+      intro: ['Biswajit {earned|completed} a B.Tech in Mechanical Engineering at GIET University in 2021.'],
+      detail: ['{His CGPA was|He graduated with a CGPA of} 8.24/10.']
+    },
+    'Contact Biswajit': {
+      intro: ['{You can email Biswajit at|Reach Biswajit at} biswajit-mohapatra@hotmail.com or call +91 933-782-0819.'],
+      detail: ['{His LinkedIn and GitHub profiles are in|You can find his LinkedIn and GitHub profiles in} the Contact section.']
+    },
+    'Location and opportunities': {
+      intro: ['{Biswajit|Biswajit Mohapatro} is based in Bengaluru, India, and is open to travel.'],
+      detail: ['He {is interested in|welcomes conversations about} senior, lead and forward-deployed AI roles.']
+    },
+    'Production AI skills': {
+      intro: ['{Biswajit lists|His portfolio lists} MLflow for experiment tracking and model registration.'],
+      tech: ['{He also lists|The portfolio also covers} GitHub Actions for CI/CD and monitoring for model drift.']
+    },
     'Certifications': {
       intro: ['Biswajit {holds|earned} the Databricks Certified Generative AI Engineer Associate {credential|certification}.'],
       detail: ['{His portfolio lists|He lists} AWS Certified Generative AI Developer – Professional as in progress.']
@@ -130,7 +146,13 @@ window.portfolioChat = (() => {
   }
   function draft(question, results, previous, follow) {
     const top = results[0], story = stories[top.fact.title];
-    if (!story || top.related) return;
+    if (top.fact.items) {
+      // The skill list comes from the portfolio, including proficiency qualifiers.
+      const items = top.answer.replace(/^Listed skills include /, '');
+      const sentences = [[{key: 'skills', slots: ['Biswajit lists |His listed skills include |His portfolio lists ', items]}]];
+      return {used: [], draft: {question: question.q, evidence: top.answer, sentences}};
+    }
+    if (!story) return;
     const q = question.q;
     const focus = aspect(q);
     const used = follow ? previous.used : [];
@@ -146,7 +168,7 @@ window.portfolioChat = (() => {
       add(['detail']);
       add(['impact']);
     } else if (follow) {
-      if (!keys.length) return;
+      if (!keys.length) return draft(question, results, null, false);
       add(keys.includes(focus) ? [focus] : keys);
     } else if (application) {
       add(['tech']);
