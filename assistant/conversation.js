@@ -247,6 +247,40 @@ window.portfolioChat = (() => {
     return options.find(([re]) => re.test(own)) || options.find(([re]) => re.test(q));
   }
 
+  // These three cards describe one project. The EY section also covers SOP
+  // Navigator, so sharing an employer or an anchor is insufficient.
+  const invoiceCards = new Set(['Invoice Guard · EY', 'Enterprise AI on Databricks', 'Working with customers']);
+  function projectDetails(question, top) {
+    const q = question.q;
+    const build = /\b(build|built|building|developed|implemented|implementation|architecture|designed|stack|deployed|how (?:did it work|it works|was it made))\b/.test(q);
+    const value = /\b(value|impact|outcomes?|results?|benefits?|savings?|saved|save|roi|overpayments?|review time|hours|productivity|adoption|achieve|achievement|difference)\b/.test(q);
+    const title = top.fact.title;
+    const invoice = invoiceCards.has(title);
+    if (!invoice && !(build && value)) return;
+    if (!build && !value) return;
+    const story = stories[title];
+    const details = [];
+    if (invoice) {
+      const business = stories['Invoice Guard · EY'];
+      const engineering = stories['Enterprise AI on Databricks'];
+      if (build) {
+        details.push(['For Invoice Guard, Biswajit {built|developed} PySpark pipelines on Databricks to process repair work orders.'], business.tech);
+        if (!value || /deploy|backend|stack|aws/.test(q)) details.push(engineering.tech);
+      }
+      if (value) details.push(business.impact, business.reach);
+    } else if (story.tech && story.impact) {
+      details.push(story.tech, story.impact);
+      if (title === 'WCO Coach · Takeda') details.push(story.reach);
+    }
+    if (!details.length) return;
+    const evidence = invoice ? window.portfolioEvidence.filter(f => invoiceCards.has(f.title)).map(f => f.answer).join(' ') : top.answer;
+    const sentences = details.map((variants, i) => {
+      const key = Object.keys(story).find(k => story[k] === variants) || 'project';
+      return patterns({[key]: variants}, [key], i > 0);
+    });
+    return {evidence, sentences};
+  }
+
   function draft(question, results, previous, follow) {
     const top = results[0], story = stories[top.fact.title];
     const frame = question.role && roleFrame(top, question.q);
@@ -267,6 +301,15 @@ window.portfolioChat = (() => {
     }
     if (!story) return;
     const q = question.q;
+    if (!question.role && (follow || /\binvoice guard\b/.test(q))) {
+      const details = projectDetails(question, top);
+      if (details) {
+        return {used: follow ? previous.used : [], draft: {
+          ...details, question: prompt,
+          previous: follow ? {question: previous.question, answer: previous.answer} : null
+        }};
+      }
+    }
     const focus = aspect(question.role ? top.topics.join(' ') : q);
     const used = follow ? previous.used : [];
     const available = Object.keys(story).filter(k => k !== 'intro' && k !== 'application');

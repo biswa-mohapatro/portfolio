@@ -36,3 +36,23 @@ test('long roles surface paired responsibilities ahead of general technology lis
     for (const title of expected) assert(titles.some(t => t.startsWith(title)), titles.join(', '));
   }
 });
+
+function followUp(title, text) {
+  const fact = window.portfolioEvidence.find(f => f.title === title);
+  const top = {fact, answer: fact.answer};
+  const previous = {top, question: title, answer: fact.answer, used: ['intro','tech']};
+  const {draft} = window.portfolioChat.draft(plan(text, false), [top], previous, true);
+  return JSON.stringify(draft.sentences);
+}
+test('implementation and value stay together across Invoice Guard cards', () => {
+  for (const title of ['Enterprise AI on Databricks', 'Working with customers', 'Invoice Guard · EY']) {
+    const text = followUp(title, 'How he built it, what value did he drive?');
+    for (const term of ['PySpark','Claude','warranty','overpayments','$2M','150 hours to under five']) assert(text.includes(term));
+  }
+  assert.doesNotMatch(followUp('Retrieval for compliance','What was its impact?'),/overpayments|\$2M/);
+});
+test('compound questions preserve the right project and projected savings', () => {
+  const text = followUp('WCO Coach · Takeda','How did he build it and what was the impact?');
+  assert.match(text,/Databricks.*forecasts.*1\.74M/);
+  assert.doesNotMatch(text,/overpayments/);
+});

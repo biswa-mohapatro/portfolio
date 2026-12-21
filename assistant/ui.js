@@ -304,7 +304,7 @@
     const question = plan(text, isRole);
     const last = previous;
     const contextual = !isRole && last && !question.stop && !question.hiring && !question.overview &&
-      /^(?:and |so |what about |how about )?(?:tell me more|go on|more|show more|what else|explain|what was|what were|what did|what is|how |which |why |were |was |did |can you |any |the |what about |what happened|what results|what impact|tech stack|results|impact|details)/.test(question.q);
+      /^(?:and |so |what about |how about )?(?:tell me more|go on|more|show more|what else|explain|what was|what were|what did|what is|how |which |why |were |was |did |can you |any |the |what about |what happened|what results|what impact|what value|what benefit|what outcome|what difference|what business|tech stack|results|impact|value|details)/.test(question.q);
     const turn = node('div', '', 'turn');
     const reply = node('div', 'Finding examples…', 'reply');
     reply.setAttribute('aria-busy', 'true');
@@ -328,7 +328,7 @@
     let results = search(question, scores || []);
     // Resolve references to the current project. A named new topic, privacy
     // request or hiring question always takes precedence over chat history.
-    const named = results.some(r => r.topics.some(t => !/^(?:impact|business impact|results|outcomes|savings|productivity|technology|stack|technical|team size|cost|costs|roi|pilot|accuracy|scale|latency|deployment|architecture|performance|model|hours|money|funding|experiments|adoption|forecast|time savings|saved|business value|leadership)$/.test(t)));
+    const named = results.some(r => r.topics.some(t => !/^(?:impact|business impact|business outcomes|financial impact|results|outcomes|savings|productivity|technology|stack|technical|team size|cost|costs|roi|pilot|accuracy|scale|latency|deployment|architecture|performance|model|hours|money|funding|experiments|adoption|forecast|time savings|saved|business value|leadership)$/.test(t)));
     const reference = /\b(it|that|there|those|this|its|these|that project|the project|the result|the outcome|the impact|the stack|the team)\b/.test(question.q);
     const follow = contextual && !question.scope && !question.applications && (!named || (reference && results[0]?.fact === last.top.fact)) && (reference || /^(?:tell me more|go on|more|show more|what else|any more|what results|what impact|how much|how many|tech stack|and the|results|impact|details)/.test(question.q) || window.portfolioChat.aspect(question.q));
     if (follow) {
