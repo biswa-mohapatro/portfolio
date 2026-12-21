@@ -144,17 +144,115 @@ window.portfolioChat = (() => {
     if (/scale|how many|training|details/.test(q)) return 'detail';
     if (/lead|customer|client|team/.test(q)) return 'lead';
   }
+  // Each focus line belongs to one source. Only portfolio wording can become
+  // output. The job description selects a focus and never supplies claims.
+  const frames = {
+    'Digital Donor Journey · Takeda': [
+      [/funding|buy in|stakeholder|prototype|discovery|product ownership|executive/, 'Product discovery and funding',
+        'Biswajit {secured|won} production funding by showing BioLife’s Head of Business Operations a prototype that revealed where donors dropped out.', 'impact'],
+      [/databricks|sql|pipeline|claude|api|integration|backend/, 'Natural-language analytics',
+        'Biswajit {built|developed} the pipelines and API that turn questions about donor drop-off into SQL queries on Databricks.', 'impact'],
+      [/adoption|self service|marketing|analytics|business intelligence/, 'Self-service analytics',
+        'Marketing teams {run|make} about 500 queries a month through the analytics API Biswajit built to explore donor drop-off.', 'tech']
+    ],
+    'Leading AI delivery': [
+      [/leadership|manage|team|mentor|lead engineer/, 'Engineering leadership',
+        'Biswajit {leads three engineers|heads a team of three engineers} at Takeda ICC India, where he is a founding GenAI Engineer dedicated to PDT.', 'lead'],
+      [/stakeholder|product|priorit|business|customer|discovery/, 'Setting product priorities',
+        'At Takeda ICC India, Biswajit {partners with|works with} operations and marketing leaders to decide which AI products to build.', 'tech']
+    ],
+    'Data Protection · Takeda': [
+      [/latency|p95|accuracy|performance|inference/, 'Model performance',
+        'The model Biswajit deployed to detect personal and health information {achieved|reached} 95% detection accuracy with 70 ms p95 latency.', 'tech'],
+      [/fine tuning|llama|deploy|evaluation/, 'Model deployment',
+        'Biswajit {fine-tuned, evaluated and deployed|fine-tuned, tested and deployed} Llama 3.2 3B to screen personal and health data across 30+ internal apps.', 'impact'],
+      [/privacy|pii|phi|sensitive|protection|security|healthcare|guardrails|regulated/, 'Protecting sensitive data',
+        'Biswajit {built|delivered} a shared service that 30+ internal apps use to detect personal and health information.', 'impact']
+    ],
+    'WCO Coach · Takeda': [
+      [/stakeholder|discovery|prototype|product owner|end users|design thinking/, 'Designing with end users',
+        'Biswajit {designed|developed} WCO Coach with plasma centre managers to identify staffing gaps before each week begins.', 'detail'],
+      [/savings|productivity|workforce|staffing|cost|planning|roi/, 'Workforce planning',
+        'Biswajit {designed|developed} WCO Coach with centre managers to spot staffing gaps before the week begins. The pilot covers 40% of US centres.', 'impact'],
+      [/databricks|workflow|guardrails|automation|scheduling/, 'Scheduling and validation',
+        'Biswajit designed a Databricks workflow that {drafts schedules with a language model|uses a language model to draft schedules} and checks staffing against demand before sending plans to managers in Teams.', 'detail']
+    ],
+    'Invoice Guard · EY': [
+      [/hours|efficiency|automation|manual review/, 'Automating manual review',
+        'Biswajit led the rollout of Invoice Guard at EY. Monthly review time {fell|dropped} from 150 hours to under five for 30+ users.', 'impact'],
+      [/cost|overpayment|saving|roi|financial|warranty|invoice|business impact/, 'Preventing overpayments',
+        'Invoice Guard, which Biswajit {led|took} from discovery to rollout at EY, prevents over $2M in annual overpayments for repairs already under warranty.', 'tech']
+    ],
+    'Enterprise AI on Databricks': [
+      [/aws|fastapi|lambda|typescript|full stack|backend|cloud/, 'Cloud deployment',
+        'Biswajit deployed Invoice Guard’s FastAPI backend on AWS Lambda and {guided|helped guide} the TypeScript frontend work.', 'impact'],
+      [/spark|databricks|etl|pipeline|claude/, 'Data engineering',
+        'Biswajit built PySpark pipelines on Databricks that {use Claude to classify repairs|classify repairs with Claude} for Invoice Guard.', 'impact']
+    ],
+    'Retrieval for compliance': [
+      [/eval|hallucination|faithfulness|recall/, 'Evaluating retrieval quality',
+        'At EY, Biswajit {built|created} test datasets and measured retrieval recall, faithfulness and hallucination rates across language model applications.', 'intro'],
+      [/rag|retrieval|vector|bedrock|search|compliance/, 'Retrieval-augmented generation',
+        'Biswajit designed SOP Navigator so compliance teams could {ask questions about|query} operating procedures.', 'tech']
+    ],
+    'Working with customers': [
+      [/customer|client|forward deployed|consulting|fde/, 'Customer delivery',
+        'At EY, Biswajit {worked directly with|partnered with} BioLife to identify charges for repairs already covered by warranties. He led Invoice Guard from discovery through rollout.', 'lead']
+    ],
+    'Pragma': [
+      [/agent|orchestrat|framework|python/, 'Agent orchestration',
+        'Biswajit built Pragma to {coordinate|orchestrate} agents across OpenAI, Anthropic, Gemini and Ollama in Python.', 'tech']
+    ],
+    'Donor Escalation Agent': [
+      [/agent|support|safety|human|policy/, 'Human oversight',
+        'Biswajit’s support agent {checks|looks up} ticket status and cites policy text for plasma donors.', 'tech']
+    ],
+    'Machine learning at Iamneo': [
+      [/kubernetes|azure|pytorch|fastapi|container/, 'Deploying language models',
+        'At Iamneo, Biswajit {led the launch of|led the rollout of} Neo-screener, an AI interview and video assessment product.', 'tech'],
+      [/reporting|bigquery|cloud functions|gcp/, 'Reporting automation',
+        'At Iamneo, Biswajit automated recurring reports using BigQuery and Cloud Functions, {saving|freeing up} 20 staff hours a week.']
+    ],
+    'Nirnaya-Flash': [
+      [/calibration|benchmark|accuracy|evaluation|confidence/, 'Model evaluation',
+        'Biswajit {trained|built} Nirnaya-Flash, a 421M-parameter decision model, on a single laptop.', 'impact'],
+      [/training|hardware|mlx|laptop|memory/, 'Training with limited hardware',
+        'Biswajit trained a 421M-parameter decision model {on one laptop|on a single laptop}.', 'detail']
+    ]
+  };
+
+  function roleFrame(result, q) {
+    if (result.related) return;
+    const options = frames[result.fact.title] || [];
+    // Prefer cues matched to this particular example over the rest of the JD.
+    const own = result.topics.join(' ');
+    if (result.fact.title === 'Digital Donor Journey · Takeda' && /buy in|production funding|product discovery/.test(q)) {
+      return options[0];
+    }
+    return options.find(([re]) => re.test(own)) || options.find(([re]) => re.test(q));
+  }
+
   function draft(question, results, previous, follow) {
     const top = results[0], story = stories[top.fact.title];
+    const frame = question.role && roleFrame(top, question.q);
+    const prompt = question.role ?
+      'Show a recruiter evidence of ' + (frame ? frame[1] : top.fact.title) +
+      '. Focus on ' + top.topics.join(', ') + '.' : question.q;
+    if (frame) {
+      const [, label, opening, detail] = frame;
+      const sentences = [patterns({intro: [opening]}, ['intro'], false)];
+      if (detail) sentences.push(patterns(story, [detail], true));
+      return {label, used: [], draft: {question: prompt, evidence: top.fact.title + '. ' + top.answer, sentences}};
+    }
     if (top.fact.items) {
       // The skill list comes from the portfolio, including proficiency qualifiers.
       const items = top.answer.replace(/^Listed skills include /, '');
       const sentences = [[{key: 'skills', slots: ['Biswajit lists |His listed skills include |His portfolio lists ', items]}]];
-      return {used: [], draft: {question: question.q, evidence: top.answer, sentences}};
+      return {used: [], draft: {question: prompt, evidence: top.answer, sentences}};
     }
     if (!story) return;
     const q = question.q;
-    const focus = aspect(q);
+    const focus = aspect(question.role ? top.topics.join(' ') : q);
     const used = follow ? previous.used : [];
     const available = Object.keys(story).filter(k => k !== 'intro' && k !== 'application');
     const keys = available.filter(k => !used.includes(k) || focus === k);
@@ -184,7 +282,7 @@ window.portfolioChat = (() => {
       }
     }
     const draft = {
-      question: question.role ? 'Summarise this work for a recruiter interested in ' + top.fact.title : q,
+      question: prompt,
       previous: follow ? {question: previous.question, answer: previous.answer} : null,
       evidence: top.fact.title + '. ' + top.answer, sentences
     };

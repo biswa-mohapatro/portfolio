@@ -144,7 +144,7 @@
     for (const button of dialog.querySelectorAll('button[type="submit"]')) button.disabled = false;
   });
 
-  function example({fact, answer, topics, related}, isRole) {
+  function example({fact, answer, topics, related, label}, isRole) {
     const item = node('div', '', 'example');
     const title = (related ? 'Related work · ' : '') + fact.title;
     const skill = fact.source.startsWith('skills-');
@@ -162,7 +162,7 @@
     };
     // Only display topic labels that come from the portfolio.
     const tags = topics.filter(t => fact.answer.toLowerCase().includes(t) && t.split(' ').length <= 3 && !/^(who|where|work now|has|how|own|what|manage|leads|leading|trained|client$|customer$)/.test(t));
-    if (isRole && tags.length) item.append(node('div', tags.slice(0, 3).join(' · '), 'topics'));
+    if (isRole && (label || tags.length)) item.append(node('div', label || tags.slice(0, 3).join(' · '), 'topics'));
     item.append(node('h3', title), node('p', answer), link);
     return item;
   }
@@ -189,8 +189,8 @@
       const edit = node('button', 'Edit role', 'edit-role');
       edit.type = 'button';
       edit.onclick = () => { body.scrollTop = 0; get('#description').focus(); };
-      reply.append(edit, node('h3', 'Experience to explore'),
-        node('p', 'These examples highlight selected topics from the role. Confirm specific requirements with Biswajit.', 'note'));
+      reply.append(edit, node('h3', 'Relevant experience'),
+        node('p', 'Here’s how Biswajit has handled responsibilities from this role.', 'note'));
     } else if (question.hiring) {
       reply.append(node('p', 'I can show relevant projects and their results. The hiring decision is yours.', 'note'));
     } else if (question.overview) {
@@ -198,9 +198,8 @@
     }
   }
 
-  function startReply(reply, question, results) {
-    heading(reply, question, results);
-    const main = example({...results[0], answer: ''}, question.role);
+  function startReply(reply, question, result) {
+    const main = example({...result, answer: ''}, question.role);
     main.classList.add('generated', 'streaming');
     main.querySelector('a').hidden = true;
     reply.append(main);
@@ -241,41 +240,44 @@
     };
   }
 
-  function render(reply, question, results, answer, stream) {
+  function metrics(answers) {
+    const total = key => answers.reduce((n, answer) => n + answer[key], 0);
+    const trace = node('div', 'SmolLM2 · ' + total('tokens') + ' tokens · ' +
+      (total('ms') / 1000).toFixed(1) + ' s', 'trace metrics');
+    trace.title = 'Total on-device generation time across ' + total('choices') + ' model decisions';
+    return trace;
+  }
+
+  function finishExample(main, result, answer, isRole) {
+    main.classList.remove('streaming');
+    main.querySelector('a').hidden = false;
+    if (!isRole) return;
+    const discuss = node('button', 'Ask a follow-up', 'discuss');
+    discuss.type = 'button';
+    discuss.onclick = () => {
+      if (ask.querySelector('[type=submit]').disabled) return;
+      log.querySelector('.suggestion')?.remove();
+      const turn = node('div', '', 'turn');
+      const copy = example({...result, answer: answer.text}, false);
+      copy.classList.add('generated');
+      turn.append(node('div', 'From Role Explorer', 'trace'), copy, metrics([answer]));
+      get('.ask-intro').hidden = true;
+      log.append(turn);
+      previous = {top: result, question: result.fact.title, answer: answer.text, used: answer.used};
+      changeMode('ask');
+      get('#question').focus();
+    };
+    main.append(discuss);
+  }
+
+  function render(reply, question, results, answers) {
     const card = result => example(result, question.role);
-    if (!answer) heading(reply, question, results);
+    if (!answers.length) heading(reply, question, results);
     if (!results.length) return;
-    const limit = question.role ? 5 : (question.follow || (answer && results[1]?.related)) ? 1 : 2;
-    if (answer) {
-      const {main} = stream;
-      main.classList.remove('streaming');
-      main.querySelector('a').hidden = false;
-      const trace = node('span', 'SmolLM2 · ' + answer.tokens + ' tokens · ' + (answer.ms / 1000).toFixed(1) + ' s', 'trace');
-      trace.title = 'On-device generation with ' + answer.choices + ' model decisions within reviewed phrases';
-      main.append(trace);
-      if (question.role) {
-        const discuss = node('button', 'Ask a follow-up', 'discuss');
-        discuss.type = 'button';
-        discuss.onclick = () => {
-          if (ask.querySelector('[type=submit]').disabled) return;
-          log.querySelector('.suggestion')?.remove();
-          const turn = node('div', '', 'turn');
-          const copy = example({...results[0], answer: answer.text}, false);
-          copy.classList.add('generated');
-          copy.append(trace.cloneNode(true));
-          turn.append(node('div', 'From Role Explorer', 'trace'), copy);
-          get('.ask-intro').hidden = true;
-          log.append(turn);
-          previous = {top: results[0], question: results[0].fact.title, answer: answer.text, used: answer.used};
-          changeMode('ask');
-          get('#question').focus();
-        };
-        main.append(discuss);
-      }
-    } else {
-      reply.append(node('div', 'Portfolio excerpts', 'trace'));
-    }
-    results.slice(answer ? 1 : 0, limit).forEach(result => reply.append(card(result)));
+    const limit = question.role ? (answers.length || 5) :
+      (question.follow || (answers.length && results[1]?.related)) ? 1 : 2;
+    if (!answers.length) reply.append(node('div', 'Portfolio excerpts', 'trace'));
+    results.slice(answers.length, limit).forEach(result => reply.append(card(result)));
     if (results.length > limit) {
       const more = node('button', 'More examples', 'button more');
       more.type = 'button';
@@ -289,6 +291,7 @@
       reply.append(more);
     }
     if (question.role || question.hiring || results[0].related) contact(reply);
+    if (answers.length) reply.append(metrics(answers));
   }
 
   async function submit(form) {
@@ -332,25 +335,30 @@
       results = [last.top];
       question.follow = true;
     }
-    let answer, spec, stream;
+    const answers = [];
+    let used = [];
     if (ready && results.length && !question.stop) {
-      spec = window.portfolioChat.draft(question, results, last, follow);
-      if (spec) {
-        stream = startReply(reply, question, results);
-        if (!turn.closest('[hidden]')) reveal(turn);
-        answer = await infer({draft: spec.draft}, stream.update);
-        if (answer) await stream.complete(answer.text);
+      heading(reply, question, results);
+      for (const result of results.slice(0, isRole ? 3 : 1)) {
+        if (answers.length && result.related) break;
+        const spec = window.portfolioChat.draft(question, [result], last, follow);
+        if (!spec) break;
+        const stream = startReply(reply, question, {...result, label: spec.label});
+        if (!answers.length && !turn.closest('[hidden]')) reveal(turn);
+        const part = await infer({draft: spec.draft}, stream.update);
+        if (part) await stream.complete(part.text);
         if (!turn.isConnected || !dialog.open) return;
+        if (!part) { stream.main.remove(); break; }
+        finishExample(stream.main, result, part, isRole);
+        answers.push(part);
+        if (!isRole) used = [...spec.used, ...part.used];
       }
     }
-    if (follow && !spec && ready) {
-      reply.replaceChildren(node('p', 'The linked portfolio entry has more context on this work.'));
-      reply.append(example(last.top, false));
-      contact(reply);
-    } else render(reply, question, results, answer, stream);
+    render(reply, question, results, answers);
+    const answer = answers[0];
     if (!isRole) {
       previous = results.length && !question.hiring && !results[0].related ?
-        {question: text, top: results[0], answer: answer?.text || results[0].answer, used: answer ? [...spec.used, ...answer.used] : []} : null;
+        {question: text, top: results[0], answer: answer?.text || results[0].answer, used} : null;
     }
     if (!isRole && answer && previous) {
       const next = window.portfolioChat.suggest(previous);
@@ -367,7 +375,7 @@
     }
     reply.setAttribute('aria-busy', 'false');
     button.disabled = false;
-    if (!stream && !turn.closest('[hidden]')) reveal(turn);
+    if (!answer && !turn.closest('[hidden]')) reveal(turn);
   }
   for (const form of [ask, role]) {
     form.onsubmit = event => { event.preventDefault(); submit(form); };

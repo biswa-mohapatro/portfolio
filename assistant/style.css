@@ -133,15 +133,14 @@ body:has(#explorer[open]) { overflow: hidden; }
   .local-tools, #ask-form { padding-block: 4px; }
 }
 #explorer .trace { color: var(--muted); font: .73rem/1.55 var(--mono); }
-#explorer .generated .trace { display: inline-block; margin-left: 16px; }
+#explorer .metrics { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--line); }
 #explorer .generated p { color: var(--ink); font-size: 1rem; }
 #explorer .generated { padding-top: 5px; }
-#explorer .generated + .example::before {
+#explorer .generated + .example:not(.generated)::before {
   content: 'From the portfolio'; display: block; font-size: .76rem;
   color: var(--muted); margin-bottom: 8px;
 }
 @media (max-width: 440px) {
-  #explorer .generated .trace { display: block; margin: 5px 0 0; }
   #explorer .model-toggle { white-space: normal; max-width: 40%; text-align: right; }
 }
 #explorer .discuss { display: block; color: var(--rust); font-size: .87rem; font-weight: 550; min-height: 42px; }
