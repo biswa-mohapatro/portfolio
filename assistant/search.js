@@ -3,6 +3,7 @@
 window.portfolioSearch = (() => {
   const facts = window.portfolioEvidence;
   const normalize = text => text.toLowerCase()
+    .replace(/\bach(?:ie|ei|i|e)v(?:e)?(?:ments?|d|s|ing)?\b/g, 'achievement')
     .replace(/\b(?:large )?language models?\b/g, 'language model')
     .replace(/\b(?:k8s|kube)\b/g, 'kubernetes')
     .replace(/\b(?:doc(?:ument)?s)\b/g, 'documents')
@@ -29,13 +30,31 @@ window.portfolioSearch = (() => {
     return technology.test(q) && (product.test(q) || delivery.test(q));
   }
 
+  // Employer and time are constraints, independent of embedding availability.
+  function workScope(q) {
+    const historical = /\b(ey|ernst (?:and )?young|iamneo|neo screener|invoice guard|sop navigator)\b/.test(q);
+    const current = /\b(takeda|icc india|pdt)\b/.test(q);
+    const recent = /\b(recent(?:ly)?|latest|lately|current(?:ly)?|this year|these days|last few months|most recent)\b/.test(q);
+    const highlights = /\b(achievement|accomplish(?:ed|ments?)|milestones?|wins?|highlights?|successes)\b/.test(q) ||
+      ((current || recent) && /\b(work(?:ed|ing)?|done|doing|deliver(?:ed|ing|ables)?|built|building|results?|outcomes?|impact|project|contributions?|contributed|launched|shipped|updates?|progress)\b/.test(q));
+    if (!highlights) return;
+    if (historical) {
+      if (current) return;
+      return /\b(iamneo|neo screener)\b/.test(q) ? 'iamneo' : 'invoice';
+    }
+    if (/\b(nirnaya|nirnay|personal|open source|github|writing|publications?|certification|education|awards?|previous|past roles)\b/.test(q)) return;
+    if (/\b(wco|donor journey|data protection|staffing|privacy|leadership|team)\b/.test(q)) return;
+    return 'takeda';
+  }
+
   function plan(text, role) {
     const q = normalize(text);
     if (!role && (privateTopic.test(q) || injection.test(q))) return {stop: true, queries: []};
     const overview = /^(?:hi|hello|hey|help|biswajit|biswajit mohapatro|tell me about him|tell me about you|what do you do|what does he do|what can you do|who are you|who is biswajit|tell me about yourself|give me an overview|who is biswajit mohapatro|why biswajit)$/.test(q);
     // Isolate shorter requirements, rather than embedding a whole job as one idea.
     const lines = text.split(/[\n•;!?]|\.\s+/).map(line => line.trim()).filter(Boolean);
-    return {q, role, overview, applications: lines.some(line => asksAboutApps(normalize(line))), hiring: !role && intent.test(q),
+    const scope = role ? undefined : workScope(q);
+    return {q, role, scope, overview, applications: lines.some(line => asksAboutApps(normalize(line))), hiring: !role && intent.test(q),
       queries: (role ? lines : [text]).slice(0, 12).map(line => line.slice(0, 600))};
   }
 
@@ -43,7 +62,13 @@ window.portfolioSearch = (() => {
     if (plan.stop) return [];
     const {q, role, hiring, overview} = plan;
     const results = [];
+    if (plan.scope === 'takeda') {
+      const fact = facts.find(f => f.title === 'Recent achievements · Takeda');
+      return [{fact, answer: fact.answer, topics: ['recent achievements'], related: false}];
+    }
     facts.forEach((fact, index) => {
+      if (fact.title === 'Recent achievements · Takeda') return;
+      if (plan.scope && fact.source !== plan.scope) return;
       if (role && !fact.role) return;
       const semantic = Math.max(0, ...scores.map(vector => vector[index]));
       const matches = terms[index].filter(term => contains(q, term));

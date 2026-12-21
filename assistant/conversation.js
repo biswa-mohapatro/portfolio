@@ -3,6 +3,11 @@
 // a grammar. Neither query text nor search synonyms are output vocabulary.
 window.portfolioChat = (() => {
   const stories = {
+    'Recent achievements · Takeda': {
+      intro: ['Biswajit {designed|developed} WCO Coach with plasma centre managers. The pilot covers 40% of US centres. BioLife {forecasts|projects} $1.74M in annual savings for a rollout across 240+ centres.'],
+      adoption: ['{His Digital Donor Journey API|The Digital Donor Journey API he built} supports about 500 self-service queries a month from marketing teams.'],
+      protection: ['His Data Protection service {screens for|detects} personal and health information across 30+ internal apps.']
+    },
     'Leading AI delivery': {
       // Keep the founding role and its organisational scope in one indivisible claim.
       intro: ['At Takeda ICC India, {Biswajit Mohapatro|Biswajit} is a founding GenAI Engineer dedicated to PDT. He leads {a team of three engineers|three engineers}.'],

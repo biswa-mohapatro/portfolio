@@ -325,7 +325,7 @@
     // request or hiring question always takes precedence over chat history.
     const named = results.some(r => r.topics.some(t => !/^(?:impact|business impact|results|outcomes|savings|productivity|technology|stack|technical|team size|cost|costs|roi|pilot|accuracy|scale|latency|deployment|architecture|performance|model|hours|money|funding|experiments|adoption|forecast|time savings|saved|business value|leadership)$/.test(t)));
     const reference = /\b(it|that|there|those|this|its|these|that project|the project|the result|the outcome|the impact|the stack|the team)\b/.test(question.q);
-    const follow = contextual && !question.applications && (!named || (reference && results[0]?.fact === last.top.fact)) && (reference || /^(?:tell me more|go on|more|show more|what else|any more|what results|what impact|how much|how many|tech stack|and the|results|impact|details)/.test(question.q) || window.portfolioChat.aspect(question.q));
+    const follow = contextual && !question.scope && !question.applications && (!named || (reference && results[0]?.fact === last.top.fact)) && (reference || /^(?:tell me more|go on|more|show more|what else|any more|what results|what impact|how much|how many|tech stack|and the|results|impact|details)/.test(question.q) || window.portfolioChat.aspect(question.q));
     if (follow) {
       results = [last.top];
       question.follow = true;
