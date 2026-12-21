@@ -1,1166 +1,1228 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Biswajit Mohapatra — Senior AI Engineer · Applied AI, LLM &amp; Agentic Systems</title>
-  <meta name="description" content="Portfolio of Biswajit Mohapatra — Senior AI Engineer and Databricks Certified GenAI Engineer who scopes problems with business teams and ships production data and GenAI systems (Text2SQL, RAG, agents, fine-tuned models, evaluation) in regulated pharma.">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f6">
+  <title>Biswajit Mohapatro — Senior AI Engineer</title>
+  <meta name="description" content="Biswajit Mohapatro, Senior AI Engineer in Bengaluru. Explore production AI systems for regulated pharma, open-source tools, and writing on language models and evaluation.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c1c1a'/%3E%3Ctext x='4' y='24' font-size='22' font-weight='bold' font-family='Arial' fill='white'%3EB%3C/text%3E%3Ccircle cx='24' cy='21' r='3' fill='%23ff5726'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./assistant/style.css">
   <style>
+    @font-face {
+      font-family: Inter;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url('./assistant/inter.woff2') format('woff2');
+    }
     :root {
-      --bg: #FAFAF9;
-      --surface: #FFFFFF;
-      --text: #1C1917;
-      --text-secondary: #78716C;
-      --text-muted: #A8A29E;
-      --accent: #0D9488;
-      --accent-light: #F0FDFA;
-      --accent-hover: #0F766E;
-      --border: #E7E5E4;
-      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
-      --shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
-      --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.05), 0 8px 10px -6px rgb(0 0 0 / 0.05);
-      --radius: 12px;
-      --radius-sm: 8px;
-      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
+      --paper: #faf9f6;
+      --ink: #1c1c1a;
+      --body: #535451;
+      --muted: #666762;
+      --line: #dcdcd6;
+      --accent: #fa5626;
+      --rust: #b53710;
+      --mono: 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+      --header: 80px;
+      --gutter: clamp(22px, 7.5vw, 132px);
     }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: var(--header); scroll-behavior: smooth; }
     body {
-      font-family: var(--font-sans);
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 400 1rem/1.65 'Inter', 'Helvetica Neue', Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
     }
+    h1, h2, h3, p, ul { margin: 0; }
+    h1, h2, h3 { line-height: 1.12; text-wrap: balance; }
+    p, li { color: var(--body); text-wrap: pretty; }
+    strong { color: var(--ink); font-weight: 600; }
+    a { color: inherit; text-decoration: none; }
+    button, summary { color: inherit; font: inherit; cursor: pointer; }
+    button { background: none; border: 0; padding: 0; }
+    a, button, summary { transition: color .18s, background-color .18s, border-color .18s; }
+    :focus-visible { outline: 2px solid var(--rust); outline-offset: 4px; }
+    ::selection { background: #ffd4be; color: #171715; }
+    .wrap { width: min(100% - 2 * var(--gutter), 1250px); margin-inline: auto; }
+    .icon {
+      width: 1.25em;
+      height: 1.25em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .skip { position: fixed; top: -100px; left: 1rem; padding: .6rem; background: white; z-index: 10; }
+    .skip:focus { top: 1rem; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      border: 1px solid #c6c6bf;
+      border-radius: 9px;
+      padding: 0 22px;
+      min-height: 50px;
+      font-size: .93rem;
+      font-weight: 550;
+      letter-spacing: -.02em;
+    }
+    .primary { background: var(--ink); color: white; border-color: var(--ink); }
+    .button .icon { transition: transform .2s; }
 
-    body::before {
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+    .bar { height: calc(var(--header) - 1px); display: flex; align-items: center; justify-content: space-between; }
+    .logo { font-weight: 800; font-size: 1.75rem; line-height: 1; letter-spacing: -.075em; }
+    .logo span, h1 span { color: var(--accent); }
+    nav { display: flex; align-items: center; gap: clamp(20px, 2.55vw, 40px); }
+    nav a { position: relative; color: #4b4b46; font-size: .9rem; font-weight: 500; padding-block: 12px; }
+    nav a[aria-current] { color: var(--ink); }
+    nav a[aria-current]::after {
       content: '';
-      position: fixed;
-      top: -50%; left: -50%;
-      width: 200%; height: 200%;
-      background: 
-        radial-gradient(circle at 20% 20%, rgba(13, 148, 136, 0.03) 0%, transparent 50%),
-        radial-gradient(circle at 80% 80%, rgba(13, 148, 136, 0.03) 0%, transparent 50%),
-        radial-gradient(circle at 50% 50%, rgba(120, 113, 108, 0.02) 0%, transparent 60%);
-      pointer-events: none;
-      z-index: -1;
+      position: absolute;
+      bottom: 5px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent);
     }
+    .resume { min-height: 41px; gap: 10px; padding-inline: 17px; font-size: .875rem; }
+    .menu { display: none; }
 
-    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
-    .section { padding: 96px 0; }
-    .section-header { margin-bottom: 64px; }
-
-    .section-label {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      margin-bottom: 12px;
+    /* Introduction */
+    .hero { overflow: hidden; }
+    .hero-inner { position: relative; padding-block: clamp(60px, 6vw, 95px) clamp(48px, 5vw, 78px); }
+    .landscape {
+      position: absolute;
+      width: 68%;
+      right: -10%;
+      top: 50%;
+      transform: translateY(-50%);
+      height: auto; aspect-ratio: 830 / 640;
+      pointer-events: none;
+    }
+    .intro { position: relative; width: 50%; }
+    .status {
       display: flex;
       align-items: center;
+      gap: 12px;
+      color: #474843;
+      font: 500 .75rem/1.5 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .095em;
+    }
+    .status::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      margin-left: 4px;
+      background: #29885d;
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px #dceee2;
+    }
+    h1 {
+      margin: 27px 0 25px -.055em;
+      font-weight: 650;
+      font-size: clamp(60px, 7.15vw, 6.65rem);
+      letter-spacing: -.065em;
+      line-height: .98;
+    }
+    .role {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: clamp(1.3rem, 1.95vw, 1.825rem);
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.3;
+      letter-spacing: -.04em;
+    }
+    .role::before { content: ''; height: 2px; width: 36px; background: var(--accent); }
+    .lead { max-width: 27em; margin-top: 17px; font-size: clamp(1rem, 1.31vw, 1.16rem); letter-spacing: -.016em; }
+    .actions, .meta, .social, .location { display: flex; align-items: center; }
+    .actions { gap: 13px; margin-top: 31px; flex-wrap: wrap; }
+    .meta { flex-wrap: wrap; margin-top: 25px; color: var(--body); gap: 20px; }
+    .location { gap: 7px; font-size: .875rem; }
+    .social { gap: 2px; }
+    .social::before { content: ''; width: 1px; height: 18px; background: #cccac2; margin-right: 10px; }
+    .social a { display: grid; width: 42px; height: 44px; place-items: center; }
+    .social svg { width: 20px; height: 20px; }
+
+    @keyframes enter { from { opacity: .2; transform: translateY(7px); } }
+    .intro > * { animation: enter .48s ease-out backwards; }
+    .role, .lead { animation-delay: .09s; }
+    .actions, .meta { animation-delay: .16s; }
+
+    /* Work and background */
+    .section { padding-block: clamp(56px, 6vw, 90px); border-top: 1px solid var(--line); }
+    h2 { font-size: clamp(2rem, 3.3vw, 3.15rem); font-weight: 600; letter-spacing: -.06em; }
+    h2::before { content: '//'; color: var(--accent); font: 500 .53em var(--mono); letter-spacing: -.12em; margin-right: .75em; vertical-align: .24em; }
+    h3 { font-weight: 600; font-size: 1.35rem; letter-spacing: -.035em; }
+    .split, .job { display: grid; grid-template-columns: 31% 1fr; gap: 5%; }
+    .bio { font-size: clamp(1.125rem, 1.55vw, 1.4rem); line-height: 1.6; letter-spacing: -.026em; }
+    .bio p + p { margin-top: 1em; }
+    .heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 42px; }
+    .jump, .links a, summary {
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
+      font-weight: 550;
+      font-size: .9rem;
+      min-height: 44px;
     }
-    .section-label::before {
-      content: ''; display: inline-block;
-      width: 24px; height: 1px; background: var(--accent);
+    .job { padding: 38px 0; border-bottom: 1px solid var(--line); }
+    .job:last-child { border: none; padding-bottom: 0; }
+    .job:first-of-type { margin-top: 10px; }
+    .date, .eyebrow, .source { font: .8rem/1.55 var(--mono); color: var(--muted); }
+    .company h3 { margin: 0 0 8px; }
+    .company p { font-size: .93rem; margin-top: 5px; }
+    .position { font-size: 1.2rem; margin-bottom: 12px; font-weight: 550; }
+    summary { list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: '+'; font: 1.25rem var(--mono); color: var(--rust); }
+    details[open] > summary::before { content: '−'; }
+    .job summary, .feature summary { margin-top: 9px; }
+    .points { padding-left: 1.1rem; font-size: .96rem; max-width: 80ch; }
+    .points li { padding-left: 6px; margin-top: .8rem; }
+    .points li::marker { color: var(--rust); }
+    .projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .feature, .project {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: clamp(23px, 2.1vw, 34px);
+      background: #ffffff70;
+    }
+    .feature { grid-column: 1 / -1; background: #f4f2ed; position: relative; }
+    .feature-top { display: grid; grid-template-columns: 1.15fr 1fr; align-items: start; gap: 7%; }
+    .eyebrow { text-transform: uppercase; letter-spacing: .07em; color: var(--rust); font-size: .74rem; }
+    .feature h3 { font-size: clamp(1.65rem, 2.3vw, 2.25rem); margin: 13px 0; letter-spacing: -.045em; }
+    .links { display: flex; gap: 0 22px; flex-wrap: wrap; margin-top: 10px; }
+    .links .icon { width: 15px; }
+    .project { display: flex; flex-direction: column; position: relative; transition: border-color .18s, background-color .18s; }
+    .project h3 { margin: 22px 0 13px; }
+    .project a:focus-visible { outline-offset: 3px; }
+    .project a::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
+    .project a .icon { position: absolute; right: 24px; top: 26px; width: 20px; height: 20px; color: var(--muted); }
+    .project p { font-size: .94rem; line-height: 1.6; margin-bottom: 25px; }
+    .tags { font: .76rem/1.7 var(--mono); color: var(--muted); margin-top: auto; }
+    .article { display: grid; grid-template-columns: 16% 1fr auto; gap: 3%; align-items: baseline; border-top: 1px solid var(--line); padding-block: 25px; }
+    .article h3 { line-height: 1.35; font-size: clamp(1.13rem, 1.5vw, 1.36rem); }
+    .article p { font-size: .94rem; margin-top: 6px; }
+    .article:last-child { padding-bottom: 0; }
+    .article .icon { align-self: center; }
+    .skills details { border-top: 1px solid var(--line); }
+    .skills summary { width: 100%; font-size: 1.13rem; letter-spacing: -.025em; padding: 18px 0; justify-content: space-between; }
+    .skills summary::before { order: 2; }
+    .skills ul { columns: 2; column-gap: 3rem; padding-bottom: 25px; }
+    .skills li { break-inside: avoid; margin: 0 0 10px; }
+    .degree { margin-bottom: 30px; }
+    .degree p { margin-top: 9px; }
+    .progress { font: .8rem var(--mono); color: var(--rust); }
+    #contact { background: var(--ink); color: var(--paper); }
+    #contact h2 { font-size: clamp(2.6rem, 5vw, 5rem); }
+    #contact h2::before { content: none; }
+    #contact h2 span { color: var(--accent); }
+    #contact p { color: #d2d2ce; font-size: 1.08rem; max-width: 55ch; margin: 20px 0; }
+    #contact .links { gap: 5px 28px; }
+    .email { display: inline-block; font-size: clamp(1rem, 2.2vw, 2rem); letter-spacing: -.035em; overflow-wrap: anywhere; border-bottom: 1px solid var(--accent); margin-bottom: 15px; }
+    footer { background: var(--ink); color: #cecec9; }
+    footer .wrap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-top: 1px solid #484843; padding-block: 22px; font-size: .85rem; }
+    .basis {
+      color: var(--rust);
+      font: 500 .73rem/1.5 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .055em;
+      margin-top: 24px;
+    }
+    .outcomes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(16px, 2vw, 32px);
+      margin: 9px 0 8px;
+      max-width: 620px;
+    }
+    .outcomes div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+    .outcomes dd span { color: var(--accent); font-weight: 400; }
+    .outcomes dt { max-width: 29ch; color: var(--body); font-size: .87rem; line-height: 1.5; text-wrap: balance; margin-top: 5px; }
+    .outcomes dd {
+      margin: 0;
+      font-weight: 550;
+      font-size: clamp(1.5rem, 2.15vw, 2rem);
+      letter-spacing: -.045em;
+      line-height: 1.3;
+    }
+    .takeda-impact {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(16px, 2vw, 32px);
+      max-width: 620px;
+    }
+    .takeda-impact > div:first-child { grid-column: 1 / -1; }
+    .takeda-impact .basis { margin: 22px 0 0; }
+    .takeda-impact .outcomes { margin-bottom: 2px; }
+    .takeda-impact > div:not(:first-child) .outcomes { grid-template-columns: 1fr; }
+    .company { position: relative; padding-left: 25px; }
+    .company::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--paper);
+      border: 1px solid var(--muted);
+    }
+    .job:first-of-type .company::before { background: var(--accent); border-color: var(--accent); }
+    .company::after {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 27px;
+      bottom: 0;
+      border-left: 1px dashed #c6c6bf;
+    }
+    .evaluation { border-left: 1px solid #d4d3cc; padding-left: 11%; }
+    .filters {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid #d4d3cc;
+      gap: 3px;
+    }
+    .filters button {
+      font-size: .82rem;
+      letter-spacing: -.01em;
+      font-weight: 550;
+      border-radius: 6px;
+      min-height: 38px;
+      padding: 4px 13px;
+      color: var(--body);
+    }
+    .filters button[aria-pressed="true"] { background: var(--ink); color: white; }
+    .filters button:hover:not([aria-pressed="true"]) { color: var(--ink); background: #e5e3dc; }
+    .score { display: flex; align-items: baseline; gap: 12px; font-size: .97rem; color: var(--body); margin-top: 15px; }
+    .score strong { font-size: clamp(2.2rem, 3vw, 3.2rem); line-height: 1.25; letter-spacing: -.06em; font-weight: 550; }
+    .matrix {
+      margin: 14px 0;
+      height: 64px;
+      background: #d2d0c8;
+      -webkit-mask: radial-gradient(circle, black 2.35px, transparent 2.8px) 0 0 / 8px 8px;
+      mask: radial-gradient(circle, black 2.35px, transparent 2.8px) 0 0 / 8px 8px;
+    }
+    .matrix::after {
+      content: '';
+      display: block;
+      height: 100%;
+      background: var(--accent);
+      transform-origin: left;
+      transform: scaleX(var(--accuracy, .771));
+      transition: transform .6s cubic-bezier(.2, .8, .3, 1);
+    }
+    .evaluation p { min-height: 3.1em; font-size: .87rem; line-height: 1.55; }
+    .project a .icon, .article .icon, .links .icon { transition: transform .25s; }
+    .project:is(:hover, :focus-within) a .icon,
+    .article:is(:hover, :focus-visible) .icon,
+    .links a:is(:hover, :focus-visible) .icon { transform: translate(2px, -2px); color: var(--rust); }
+    .sketch {
+      width: 108px;
+      height: 40px;
+      stroke: var(--ink);
+      fill: none;
+      stroke-width: 1.55;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .wire { stroke: #999991; stroke-dasharray: 2 3; stroke-width: 1.25; }
+    .signal { stroke: var(--accent); }
+    @keyframes transmit { to { stroke-dashoffset: -20; } }
+    @keyframes sketch { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    .project:is(:hover, :focus-within, .in-view) .wire { animation: transmit .9s ease-out; }
+    .project:is(:hover, :focus-within, .in-view) [pathLength] { stroke-dasharray: 1; animation: sketch .6s ease-out; }
+    .evaluation.in-view .matrix::after { animation: fill-score .85s cubic-bezier(.2, .8, .3, 1); }
+    @keyframes fill-score { from { transform: scaleX(0); } }
+    details[open] .points { animation: enter .27s ease-out; }
+    @media (max-width: 1070px) {
+      .evaluation { padding-left: 6%; }
+      .filters button { padding-inline: 9px; }
+    }
+    @media (max-width: 740px) {
+      .company::after { display: none; }
+      .evaluation { border: 0; border-top: 1px solid var(--line); padding: 22px 0 0; }
+
+      .filters { display: flex; }
+      .filters button { font-size: .8rem; flex: auto; min-height: 42px; padding-inline: 5px; }
+      .evaluation p { min-height: 4.65em; }
     }
 
-    .section-title {
-      font-size: 2.25rem; font-weight: 700;
-      letter-spacing: -0.02em; line-height: 1.2; color: var(--text);
+    @media (hover: hover) {
+      a:hover, summary:hover, .menu:hover { color: var(--rust); }
+      .button:hover { color: var(--ink); border-color: var(--ink); }
+      .primary:hover { background: #373732; color: white; }
+      .primary:hover .icon { transform: translateY(2px); }
+      .project:hover { background-color: white; border-color: #adada5; }
+      #contact a:hover, footer a:hover { color: #ff956d; }
     }
 
-    nav {
-      position: fixed; top: 0; left: 0; right: 0;
-      z-index: 100; padding: 20px 0;
-      transition: all 0.3s ease;
+    @media (max-width: 1070px) {
+      :root { --gutter: 5vw; --header: 72px; }
+      .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .landscape { width: 66%; right: -7%; }
     }
-    nav.scrolled {
-      background: rgba(250, 250, 249, 0.85);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 16px 0;
-    }
-    .nav-inner { display: flex; justify-content: space-between; align-items: center; }
-    .logo {
-      font-family: var(--font-mono); font-weight: 500; font-size: 0.875rem;
-      color: var(--text); text-decoration: none;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .logo-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; display: inline-block; }
-    .nav-links { display: flex; gap: 32px; list-style: none; }
-    .nav-links a {
-      font-family: var(--font-mono); font-size: 0.8125rem;
-      color: var(--text-secondary); text-decoration: none;
-      transition: color 0.2s; font-weight: 500;
-    }
-    .nav-links a:hover { color: var(--accent); }
-
-    .mobile-menu-btn { display: none; background: none; border: none; cursor: pointer; color: var(--text); }
-    .mobile-nav {
-      display: none; position: absolute; top: 100%; left: 0; right: 0;
-      background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 16px 24px; flex-direction: column; gap: 16px;
-      list-style: none;
-    }
-    .mobile-nav.active { display: flex; }
-    .mobile-nav a { font-family: var(--font-mono); font-size: 0.875rem; color: var(--text); text-decoration: none; }
-
-    .hero {
-      min-height: 100vh; display: flex; align-items: center;
-      padding-top: 80px; position: relative;
-    }
-    .hero-content { max-width: 720px; }
-    .hero-label { font-family: var(--font-mono); font-size: 0.875rem; color: var(--accent); margin-bottom: 16px; display: block; }
-    .hero-title { font-size: clamp(2.5rem, 4.6vw, 3.75rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; margin-bottom: 14px; color: var(--text); }
-    .hero-subtitle { font-size: clamp(1.125rem, 2vw, 1.5rem); font-weight: 400; color: var(--text-secondary); margin-bottom: 24px; min-height: 2rem; }
-    .hero-desc { font-size: 1.0625rem; color: var(--text-secondary); max-width: 540px; margin-bottom: 36px; line-height: 1.7; }
-    .hero-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
-
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 12px 22px; border-radius: var(--radius-sm);
-      font-family: var(--font-sans); font-size: 0.875rem; font-weight: 500;
-      text-decoration: none; transition: all 0.2s ease;
-      border: 1px solid transparent; cursor: pointer;
-    }
-    .btn-primary { background: var(--accent); color: white; border-color: var(--accent); box-shadow: var(--shadow); }
-    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: var(--shadow-md); }
-    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); box-shadow: var(--shadow-sm); }
-    .btn-secondary:hover { border-color: var(--text-muted); transform: translateY(-1px); box-shadow: var(--shadow); }
-
-    .hero-meta {
-      margin-top: 48px; display: flex; gap: 20px; flex-wrap: wrap;
-      font-family: var(--font-mono); font-size: 0.8125rem; color: var(--text-muted);
-    }
-    .hero-meta span, .hero-meta a { display: flex; align-items: center; gap: 6px; }
-    .hero-meta a { color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
-    .hero-meta a:hover { color: var(--accent); }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 32px;
-      transition: all 0.3s ease; box-shadow: var(--shadow-sm);
-    }
-    .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: transparent; }
-
-    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
-    .about-text { font-size: 1.125rem; color: var(--text-secondary); line-height: 1.8; }
-    .about-text p + p { margin-top: 16px; }
-    .about-text { max-width: 820px; }
-    .pillars { display: grid; gap: 16px; }
-    .pillar {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 24px; transition: all 0.3s ease;
-    }
-    .pillar:hover { border-color: var(--accent); background: var(--accent-light); }
-    .pillar-icon {
-      width: 40px; height: 40px; background: var(--accent-light);
-      border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
-      margin-bottom: 16px; color: var(--accent);
-    }
-    .pillar-title { font-weight: 600; margin-bottom: 8px; color: var(--text); }
-    .pillar-desc { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6; }
-
-    .timeline { position: relative; padding-left: 32px; }
-    .timeline::before {
-      content: ''; position: absolute; left: 0; top: 8px; bottom: 8px;
-      width: 1px; background: var(--border);
-    }
-    .timeline-item { position: relative; padding-bottom: 48px; }
-    .timeline-item:last-child { padding-bottom: 0; }
-    .timeline-dot {
-      position: absolute; left: -36px; top: 6px;
-      width: 9px; height: 9px; border-radius: 50%;
-      background: var(--bg); border: 2px solid var(--accent);
-    }
-    .timeline-date { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--accent); font-weight: 500; margin-bottom: 8px; display: block; }
-    .timeline-role { font-size: 1.25rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
-    .timeline-company { font-size: 1rem; color: var(--text-secondary); margin-bottom: 12px; font-weight: 500; }
-    .timeline-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-    .timeline-list li {
-      font-size: 0.9375rem; color: var(--text-secondary);
-      padding-left: 20px; position: relative; line-height: 1.6;
-    }
-    .timeline-list li::before { content: '›'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
-    .timeline-list li strong { color: var(--text); font-weight: 600; }
-    .timeline-summary { font-size: 0.9375rem; color: var(--text-secondary); margin-bottom: 4px; line-height: 1.6; }
-    .timeline-sub {
-      font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500;
-      color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em;
-      margin: 20px 0 10px;
-    }
-
-    .projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-    .project-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 32px; transition: all 0.3s ease;
-      display: flex; flex-direction: column; height: 100%; box-shadow: var(--shadow-sm);
-    }
-    .project-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border); }
-    .project-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
-    .project-title { font-size: 1.125rem; font-weight: 600; color: var(--text); }
-    .project-link { color: var(--text-muted); transition: color 0.2s; flex-shrink: 0; }
-    .project-link:hover { color: var(--accent); }
-    .project-desc { font-size: 0.9375rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px; flex-grow: 1; }
-    .project-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tag {
-      font-family: var(--font-mono); font-size: 0.75rem;
-      padding: 4px 10px; background: var(--bg);
-      border: 1px solid var(--border); border-radius: 999px;
-      color: var(--text-secondary); font-weight: 500;
-    }
-
-    .project-card--wide { grid-column: 1 / -1; }
-
-    .project-meta {
-      font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500;
-      color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em;
-      display: block; margin-bottom: 6px;
-    }
-    .project-links { display: flex; flex-wrap: wrap; gap: 16px; flex-shrink: 0; font-family: var(--font-mono); font-size: 0.8125rem; }
-    .project-links a { color: var(--text-secondary); text-decoration: none; transition: color 0.2s; }
-    .project-links a:hover { color: var(--accent); }
-    .project-points { margin-bottom: 24px; }
-    .project-points strong { color: var(--text); font-weight: 600; }
-
-    .projects-more { margin-top: 32px; text-align: center; }
-    .projects-more a {
-      font-family: var(--font-mono); font-size: 0.875rem; font-weight: 500;
-      color: var(--accent); text-decoration: none;
-    }
-    .projects-more a:hover { color: var(--accent-hover); }
-
-    .skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; }
-    .skill-category {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 32px; box-shadow: var(--shadow-sm);
-    }
-    .skill-category-title {
-      font-family: var(--font-mono); font-size: 0.875rem; font-weight: 500;
-      color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em;
-      margin-bottom: 20px;
-    }
-    .skill-tags { display: flex; flex-wrap: wrap; gap: 10px; }
-    .skill-tag {
-      font-family: var(--font-mono); font-size: 0.8125rem;
-      padding: 6px 14px; background: var(--bg);
-      border: 1px solid var(--border); border-radius: var(--radius-sm);
-      color: var(--text); transition: all 0.2s;
-    }
-    .skill-tag:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
-
-    .edu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-    .edu-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 28px;
-      transition: all 0.3s ease; box-shadow: var(--shadow-sm);
-    }
-    .edu-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-    .edu-year { font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); font-weight: 500; margin-bottom: 12px; display: block; }
-    .edu-degree { font-weight: 600; font-size: 1rem; margin-bottom: 4px; color: var(--text); }
-    .edu-school { font-size: 0.875rem; color: var(--text-secondary); }
-    .edu-meta { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); margin-top: 12px; }
-
-    .certs { margin-top: 48px; }
-    .certs-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 24px; color: var(--text); }
-    .certs-list { display: flex; flex-wrap: wrap; gap: 12px; }
-    .cert-badge {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 10px 18px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: var(--radius-sm);
-      font-size: 0.875rem; color: var(--text-secondary);
-      transition: all 0.2s; box-shadow: var(--shadow-sm);
-    }
-    .cert-badge:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow); }
-    .cert-badge.cert-in-progress { border-style: dashed; color: var(--text-muted); }
-    .cert-badge.cert-in-progress:hover { color: var(--accent); }
-    .cert-status {
-      font-family: var(--font-mono); font-size: 0.6875rem;
-      padding: 2px 8px; border-radius: 999px;
-      background: var(--accent-light); color: var(--accent);
-      text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500;
-    }
-
-    .contact-content { text-align: center; max-width: 640px; margin: 0 auto; }
-    .contact-title { font-size: 2rem; font-weight: 700; margin-bottom: 16px; color: var(--text); }
-    .contact-desc { font-size: 1.125rem; color: var(--text-secondary); margin-bottom: 40px; line-height: 1.7; }
-    .contact-links { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
-    .contact-link {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 14px 24px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: var(--radius);
-      text-decoration: none; color: var(--text);
-      font-weight: 500; font-size: 0.9375rem;
-      transition: all 0.2s; box-shadow: var(--shadow-sm);
-    }
-    .contact-link:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-md); }
-
-    footer { padding: 48px 0; text-align: center; border-top: 1px solid var(--border); margin-top: 48px; }
-    .footer-text { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--text-muted); }
-
-    .reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
-    .reveal.active { opacity: 1; transform: translateY(0); }
-    .stagger-1 { transition-delay: 0.1s; }
-    .stagger-2 { transition-delay: 0.2s; }
-    .stagger-3 { transition-delay: 0.3s; }
-    .stagger-4 { transition-delay: 0.4s; }
-    .stagger-5 { transition-delay: 0.5s; }
-    .stagger-6 { transition-delay: 0.6s; }
-    .stagger-7 { transition-delay: 0.7s; }
-
-    @media (max-width: 768px) {
-      .section { padding: 64px 0; }
-      .project-header { flex-direction: column; gap: 12px; }
-      .project-card { padding: 24px; }
-      .about-grid, .projects-grid, .skills-grid, .edu-grid { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
-      .mobile-menu-btn { display: block; }
-      .hero-meta { flex-direction: column; gap: 12px; }
-      .nav-resume { display: none; }
-      .timeline { padding-left: 24px; }
-      .timeline-dot { left: -28px; }
-    }
-
-    /* ===== Subtle motion ===== */
-    .scroll-progress {
-      position: fixed; top: 0; left: 0; height: 2px; width: 100%;
-      transform-origin: 0 50%; transform: scaleX(0); background: var(--accent);
-      opacity: 0.7; z-index: 200; pointer-events: none;
-    }
-    .nav-links a.active { color: var(--accent); }
-
-    /* Hero */
-    .hero { position: relative; overflow: hidden; }
-    .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
-    .hero-content { max-width: 600px; position: relative; z-index: 2; }
-    .hero > .container { width: 100%; }
-    .hero-status {
-      display: inline-flex; align-items: center; gap: 10px; margin-bottom: 28px;
-      font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary);
-      padding: 6px 14px 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
-    }
-    .status-dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-    .status-dot::after {
-      content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--accent);
-      animation: ping 2.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-    }
-    @keyframes ping { 0% { transform: scale(1); opacity: 0.5; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
-    .hero-role { font-size: clamp(1.125rem, 1.8vw, 1.375rem); color: var(--text-secondary); margin-bottom: 20px; height: 1.6em; }
-    .role-text { display: inline-block; transition: opacity 0.45s ease, transform 0.45s ease; }
-    .role-text.out { opacity: 0; transform: translateY(6px); }
-    /* Sphere sits behind, bleeding left; its left half dissolves before it reaches the text */
-    .hero-visual {
-      --vs: min(780px, 64vw);
-      position: absolute; z-index: 0; pointer-events: none;
-      width: var(--vs); height: var(--vs);
-      right: max(-140px, calc((100vw - 1100px) / 2 - 160px));
-      top: calc(50% - var(--vs) / 2 + 30px);
-      -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 14%, rgba(0,0,0,0.18) 34%, rgba(0,0,0,0.65) 52%, #000 66%);
-      mask-image: linear-gradient(90deg, transparent 0%, transparent 14%, rgba(0,0,0,0.18) 34%, rgba(0,0,0,0.65) 52%, #000 66%);
-    }
-    .hero-visual::before {
-      content: ''; position: absolute; inset: 12%; border-radius: 50%;
-      background: radial-gradient(circle, rgba(13,148,136,0.07) 0%, rgba(13,148,136,0) 70%);
-    }
-    .hero-visual canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .btn-arrow svg { transition: transform 0.25s ease; }
-    .btn-arrow:hover svg { transform: translateY(2px); }
-    .nav-resume {
-      padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px;
-      color: var(--text) !important; transition: border-color 0.2s, color 0.2s !important;
-    }
-    .nav-resume:hover { border-color: var(--accent); color: var(--accent) !important; }
-    .hero-fade { opacity: 0; transform: translateY(10px); animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: var(--d, 0s); }
-    @keyframes fadeUp { to { opacity: 1; transform: none; } }
-
-    /* Timeline line fills as you scroll */
-    .timeline::after {
-      content: ''; position: absolute; left: 0; top: 8px; width: 1px; height: calc(100% - 16px);
-      background: var(--accent); opacity: 0.6; transform-origin: 0 0; transform: scaleY(var(--tl, 0));
-    }
-    .timeline-dot { z-index: 1; transition: background 0.4s ease; }
-    .timeline-item.active .timeline-dot { background: var(--accent); }
-
-
     @media (max-width: 900px) {
-      .hero-grid { grid-template-columns: 1fr; gap: 8px; }
-      .hero-visual {
-        --vs: 300px; position: relative; order: -1; justify-self: center; right: auto; top: auto;
-        -webkit-mask-image: none; mask-image: none;
+      .menu { display: grid; width: 44px; height: 44px; place-items: center; margin-right: -8px; font-size: 1.2rem; }
+      .menu[aria-expanded="false"] .close, .menu[aria-expanded="true"] .open { display: none; }
+      .resume { margin-left: auto; margin-right: 14px; }
+      nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        inset-inline: 0;
+        background: var(--paper);
+        padding: 10px var(--gutter) 18px;
+        max-height: calc(100vh - var(--header));
+        max-height: calc(100dvh - var(--header));
+        overflow-y: auto;
+        border-block: 1px solid var(--line);
+        box-shadow: 0 18px 24px #1918100d;
       }
+      .menu[aria-expanded="true"] + nav { display: grid; gap: 0; }
+      nav a { font-size: 1rem; padding-block: 11px; }
+      nav a[aria-current] { color: var(--rust); }
+      nav a[aria-current]::after { display: none; }
+      .intro { width: 51%; }
+      .landscape { right: -10%; }
+      .button { padding-inline: 16px; gap: 10px; }
+      .feature-top { grid-template-columns: 1fr 1fr; gap: 4%; }
+      .split { grid-template-columns: 1fr; gap: 30px; }
+    }
+    @media (min-width: 901px) {
+      .resume { order: 1; }
+    }
+    @media (max-width: 740px) {
+      :root { --header: 66px; --gutter: clamp(20px, 6vw, 40px); }
+      .logo { font-size: 1.55rem; }
+      .resume { min-height: 38px; font-size: .82rem; padding-inline: 13px; }
+      .hero-inner { padding: 45px 0 0; }
+      .intro { width: 100%; }
+      .status { font-size: .7rem; }
+      h1 { font-size: min(15.6vw, 5.4rem); margin-block: 21px; }
+      .role { font-size: 1.28rem; gap: 11px; }
+      .role::before { width: 27px; }
+      .lead { margin-top: 13px; line-height: 1.58; }
+      .actions { margin-top: 23px; gap: 10px; }
+      .actions .button { min-height: 47px; font-size: .9rem; }
+      .meta { margin-top: 14px; gap: 13px; }
+      .social::before { margin-right: 3px; }
+      .location { font-size: .82rem; gap: 5px; }
+      .landscape { display: block; position: relative; top: auto; right: auto; width: 122%; margin: -3% -11% 3%; transform: none; }
+      .section { padding-block: 46px; }
+      .heading { margin-bottom: 26px; }
+      .job, .projects, .feature-top { grid-template-columns: 1fr; }
+      .job { gap: 15px; padding-block: 27px; }
+      .company h3 { font-size: 1.3rem; }
+      .position { font-size: 1.1rem; }
+      .feature-top { gap: 15px; }
+      .article { grid-template-columns: 1fr auto; gap: 8px 12px; }
+      .source { grid-column: 1; }
+      .article div { grid-column: 1; }
+      .article .icon { grid-column: 2; grid-row: 1; }
+      .skills ul { columns: 1; }
+      #contact p { font-size: 1rem; }
+    }
+    @media (max-width: 540px) {
+      .outcomes { grid-template-columns: 1fr; gap: 14px; margin-top: 15px; }
+      .takeda-impact { grid-template-columns: 1fr; }
+      .takeda-impact .outcomes { margin-top: 8px; }
+      .takeda-impact .outcomes div { grid-template-columns: 40% 1fr; }
+      .outcomes div { display: grid; grid-template-columns: 42% 1fr; align-items: center; }
+      .outcomes dd { grid-column: 1; grid-row: 1; font-size: clamp(1.1rem, 5.4vw, 1.4rem); }
+      .outcomes dt { margin-top: 0; font-size: .84rem; line-height: 1.4; }
+    }
+    @media (max-width: 455px) {
+      .feature .links { display: grid; grid-template-columns: auto 1fr; gap: 0 28px; }
+    }
+    @media (max-width: 375px) {
+      .actions .button { padding-inline: 11px; font-size: .825rem; gap: 7px; }
+      .meta { gap: 7px; }
+      .social a { width: 38px; }
+      .project, .feature { padding: 20px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-      .reveal, .hero-fade { opacity: 1 !important; transform: none !important; }
-      .timeline::after { transform: scaleY(1); }
+      *, *::before, *::after { animation: none !important; }
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
     }
   </style>
+  <noscript>
+    <style>
+      .menu, .landscape, .filters { display: none; }
+      .intro { width: 100%; }
+      .hero-inner { padding-bottom: 40px; }
+      @media (max-width: 900px) {
+        header { position: static; }
+        .bar { height: auto; flex-wrap: wrap; padding-top: 14px; }
+        nav { position: static; display: flex; overflow: auto; padding: 0; border: 0; box-shadow: none; }
+      }
+    </style>
+  </noscript>
 </head>
-<body>
-  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-
-  <!-- Navigation -->
-  <nav id="navbar">
-    <div class="container nav-inner">
-      <a href="#" class="logo"><span class="logo-dot"></span>BM</a>
-      <ul class="nav-links">
-        <li><a href="#about">About</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#writing">Writing</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#education">Education</a></li>
-        <li><a href="#contact">Contact</a></li>
-        <li><a href="Biswajit Mohapatra - AI Engineer AI FDE.pdf" download class="nav-resume">Resume</a></li>
-      </ul>
-      <button class="mobile-menu-btn" id="menuBtn" aria-label="Menu">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
+<body id="top">
+  <a href="#main" class="skip">Skip to content</a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 2c.5 7 2 9 9 10-7 1-8.5 3-9 10-1-7-2-9-9-10 7-1 8-3 9-10Z" fill="currentColor" stroke="none"/><path d="M19 2v6m-3-3h6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/></symbol>
+    <symbol id="i-stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3zM8 9h8M8 13h5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><g stroke="none" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></g></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><g stroke="none" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></g></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="logo" href="#top" aria-label="Biswajit Mohapatro, back to top">BM<span>.</span></a>
+      <a class="button resume" href="Biswajit%20Mohapatra%20-%20AI%20Engineer%20AI%20FDE.pdf" download="Biswajit Mohapatro - Senior AI Engineer.pdf" aria-label="Download resume (PDF)">Resume <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
+      <button class="menu" type="button" aria-label="Navigation menu" aria-expanded="false" aria-controls="navigation">
+        <svg class="icon open" aria-hidden="true"><use href="#i-menu"/></svg><svg class="icon close" aria-hidden="true"><use href="#i-close"/></svg>
       </button>
+      <nav id="navigation" aria-label="Main">
+        <a href="#about">About</a>
+        <a href="#experience">Experience</a>
+        <a href="#projects">Projects</a>
+        <a href="#writing">Writing</a>
+        <a href="#skills">Skills</a>
+        <a href="#education">Education</a>
+        <a href="#contact">Contact</a>
+      </nav>
     </div>
-    <ul class="mobile-nav" id="mobileNav">
-      <li><a href="#about">About</a></li>
-      <li><a href="#experience">Experience</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#writing">Writing</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#education">Education</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-  </nav>
+  </header>
 
-  <!-- Hero -->
-  <section class="hero">
-    <div class="container hero-grid">
-      <div class="hero-content">
-        <span class="hero-status hero-fade" style="--d:0s"><span class="status-dot" aria-hidden="true"></span>Open to forward-deployed &amp; GenAI roles</span>
-        <h1 class="hero-title hero-fade" style="--d:0.08s">Biswajit Mohapatra</h1>
-        <p class="hero-role hero-fade" style="--d:0.16s"><span class="role-text" id="roleText">Senior AI Engineer</span></p>
-        <p class="hero-desc hero-fade" style="--d:0.24s">
-          I ship production data and GenAI systems on Databricks for regulated pharma: Text2SQL, RAG,
-          agents and fine-tuned models, paired with deterministic checks so every output stays auditable.
-        </p>
-        <div class="hero-buttons hero-fade" style="--d:0.32s">
-          <a href="#experience" class="btn btn-primary btn-arrow">
-            View Experience
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </a>
-          <a href="Biswajit Mohapatra - AI Engineer AI FDE.pdf" download class="btn btn-secondary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            Download Resume
-          </a>
-          <a href="https://github.com/biswa-mohapatro" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-            </svg>
-            GitHub
-          </a>
+  <main id="main">
+    <section class="hero" aria-label="Introduction">
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <p class="status">Open to opportunities</p>
+          <h1>Biswajit<br> Mohapatro<span>.</span></h1>
+          <p class="role">Senior AI Engineer</p>
+          <p class="lead">I build AI systems that help pharma teams prevent overpayments, plan staffing and protect sensitive data.</p>
+          <div class="actions">
+            <a class="button primary" href="#projects">View projects <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+            <button class="button open-explorer" data-open="ask" type="button" aria-haspopup="dialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Ask Biswajit</button>
+            <noscript><a class="button" href="#contact">Get in touch</a></noscript>
+          </div>
+          <div class="meta">
+            <span class="location"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Bengaluru, India</span>
+            <div class="social">
+              <a href="https://github.com/biswa-mohapatro" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+              <a href="https://www.linkedin.com/in/biswajit-mohapatro" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
+              <a href="mailto:biswajit-mohapatra@hotmail.com" aria-label="Email Biswajit"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></a>
+            </div>
+          </div>
         </div>
-        <div class="hero-meta hero-fade" style="--d:0.42s">
-          <span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-            Bengaluru, India · Open to travel
-          </span>
-          <span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-            +91 933-782-0819
-          </span>
-          <a href="mailto:biswajit-mohapatra@hotmail.com">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-            biswajit-mohapatra@hotmail.com
-          </a>
-          <a href="https://www.linkedin.com/in/biswajit-mohapatro" target="_blank" rel="noopener noreferrer">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-            LinkedIn
-          </a>
-          <a href="https://biswajit-mohapatra.medium.com" target="_blank" rel="noopener noreferrer">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg>
-            Medium
-          </a>
+        <canvas class="landscape" width="830" height="640" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <section class="wrap section split" id="about">
+      <h2>About me</h2>
+      <div class="bio">
+        <p>At <strong>Takeda Pharmaceuticals</strong>, I work with operations leaders and plasma centre managers to decide where AI can save time or reduce costs. For a centre manager, that can mean spotting a staffing shortage in time to change next week’s schedule.</p>
+        <p>I’ve spent more than four years taking machine learning projects from the first conversation with users to production. In regulated work, I pair language models with explicit rules so people can trace a decision back to its source.</p>
+      </div>
+    </section>
+
+    <section class="wrap section" id="experience">
+      <div class="experience-heading">
+        <h2>Experience</h2>
+        <button class="button open-explorer" data-open="role" type="button" aria-haspopup="dialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Role Explorer</button>
+      </div>
+      <article class="job" id="takeda">
+        <div class="company">
+          <h3>Takeda Pharmaceuticals</h3>
+          <span class="date">Oct 2025 — Present</span>
+          <p>Bengaluru</p>
         </div>
-      </div>
-      <div class="hero-visual hero-fade" style="--d:0.2s" aria-hidden="true">
-        <canvas id="heroCanvas"></canvas>
-      </div>
-    </div>
-  </section>
-
-  <!-- About -->
-  <section id="about" class="section">
-    <div class="container">
-      <div class="section-header reveal">
-        <div class="section-label">01 — About</div>
-        <h2 class="section-title">Summary</h2>
-      </div>
-      <div class="about-text reveal">
-        <p>
-          Senior AI Engineer with 4+ years shipping production ML and GenAI, the last 2+ on Databricks
-          in regulated pharma; hired directly by Takeda out of a client-embedded EY engagement. I scope
-          loosely defined problems with business teams and own delivery across pipelines, LLM services
-          and apps, pairing LLMs with deterministic checks so outputs stay auditable.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Experience -->
-  <section id="experience" class="section" style="background: var(--surface);">
-    <div class="container">
-      <div class="section-header reveal">
-        <div class="section-label">02 — Experience</div>
-        <h2 class="section-title">Professional Experience</h2>
-      </div>
-      <div class="timeline">
-
-        <div class="timeline-item reveal">
-          <div class="timeline-dot"></div>
-          <span class="timeline-date">Oct 2025 — Present</span>
-          <div class="timeline-role">Senior AI Engineer</div>
-          <div class="timeline-company">Takeda Pharmaceuticals · Bengaluru</div>
-          <p class="timeline-summary">Founding in-house AI engineer for BioLife, Takeda's plasma-donation business. Leads a team of 3 engineers and owns production rollouts from use-case discovery to evaluation.</p>
-          <ul class="timeline-list">
-            <li><strong>Digital Donor Journey</strong> (in production). Built the Databricks Apps proofs of concept (FastAPI, TypeScript, Asset Bundles) that won the internal RFP and unlocked production funding. Owned the pipelines and backend: a WebSocket Text2SQL API on AWS API Gateway and Lambda that screens each query for PII/PHI/PCI, generates SQL with a fallback path, runs it on Databricks and summarises results with Claude. Used by 10+ analysts and leads (~500 queries a month).</li>
-            <li><strong>PII/PHI Guardrail</strong> (in production). Fine-tuned, evaluated and released a Llama 3.2 3B detection model as the shared guardrail for 30+ internal apps, at 95% accuracy and 70 ms p95 latency.</li>
-            <li><strong>WorkForce Coach</strong> (piloting in 40% of US centres). Scoped staffing shortfalls with centre managers and architected a Databricks solution in which an LLM drafts weekly staffing plans and deterministic checks validate every number before delivery in Microsoft Teams. Leadership-validated projections for the 240+ centre rollout: centres missing productivity targets cut from 32% to 23%, saving $1.74M a year.</li>
-            <li><strong>Evaluation &amp; model governance.</strong> Designed solution-specific evaluation suites (tool-calling accuracy, schema correctness, consistency, cost per task, safety) that won architecture-council approval for model choices and drove migrations off drifting or retired models.</li>
-            <li>Won FY26&ndash;FY27 roadmap approval from the Head of BioLife for an appointment-recommendation agent to cut a 33% donor sign-up failure rate and a 40% scheduling failure rate.</li>
-            <li>Led the team's multi-agent SDLC framework, in which role-based coding agents take work from requirements to tested code, and taught GenAI in 40+ sessions for teams across Takeda (~50 regular attendees).</li>
-          </ul>
-        </div>
-
-        <div class="timeline-item reveal stagger-1">
-          <div class="timeline-dot"></div>
-          <span class="timeline-date">Jul 2024 — Sep 2025</span>
-          <div class="timeline-role">Senior Analyst, AI Engineering</div>
-          <div class="timeline-company">Ernst &amp; Young (Technology Consulting) · Bengaluru</div>
-          <p class="timeline-summary">Client-embedded consultant for Takeda's BioLife business in its offshore development centre, taking AI solutions from discovery to production; hired directly by Takeda at the end of the engagement.</p>
-          <ul class="timeline-list">
-            <li><strong>Invoice Guard</strong> (in production, 30+ users). Stopped $2M+ a year in payments for warranty-covered repairs and cut manual review of 800+ work orders a month from 150 hours to under 5. PySpark pipelines on Databricks in which Claude (AWS Bedrock via Databricks Model Serving) classifies each work order's warranty category from SOPs and deterministic rules decide coverage, writing to Delta tables; FastAPI backend on AWS Lambda and API Gateway with Entra ID SSO, deployed as CloudFormation through GitHub Actions. Led a frontend developer on the TypeScript UI.</li>
-            <li>Proposed and designed <strong>SOP Navigator</strong>, a RAG assistant on AWS Bedrock and Databricks Vector Search that lets compliance teams query SOPs instead of searching PDFs by hand.</li>
-            <li>Created evaluation datasets and pipelines measuring answer correctness, faithfulness, retrieval recall, latency and hallucination rate across the client's LLM applications.</li>
-            <li>Built a natural-language analytics tool over work-order data that saves ~10 hours a week.</li>
-          </ul>
-        </div>
-
-        <div class="timeline-item reveal stagger-2">
-          <div class="timeline-dot"></div>
-          <span class="timeline-date">Jun 2022 — Jun 2024</span>
-          <div class="timeline-role">Associate Data Science Engineer</div>
-          <div class="timeline-company">Iamneo Edutech · Coimbatore</div>
-          <ul class="timeline-list">
-            <li>Launched <strong>Neo-screener</strong>, an AI interview and video-assessment product, leading a cross-functional team. Trained its PyTorch language models and wrote the FastAPI backend, deployed on Azure Kubernetes Service.</li>
-            <li>Automated analytics reporting on BigQuery and Cloud Functions, saving 20 hours a week.</li>
-          </ul>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- Projects -->
-  <section id="projects" class="section">
-    <div class="container">
-      <div class="section-header reveal">
-        <div class="section-label">03 — Projects</div>
-        <h2 class="section-title">Selected Projects</h2>
-      </div>
-      <div class="projects-grid">
-
-        <div class="project-card project-card--wide reveal">
-          <div class="project-header">
+        <div>
+          <h3 class="position">Senior AI Engineer</h3>
+          <p>At Takeda ICC India, I’m a founding GenAI Engineer dedicated to PDT. I lead three engineers and work with operations and marketing leaders to set priorities, test prototypes with users and take products from pilot to production.</p>
+          <div class="takeda-impact">
             <div>
-              <span class="project-meta">Personal &middot; Open source (Apache-2.0)</span>
-              <h3 class="project-title">Nirnaya-Flash &mdash; Calibrated Decision Model</h3>
+              <h4 class="basis">WCO Coach · Forecast for 240+ centres</h4>
+              <dl class="outcomes">
+                <div><dt>in annual savings from fewer understaffed weeks</dt><dd>$1.74M</dd></div>
+                <div><dt>share of centres missing productivity targets</dt><dd>32% <span>→</span> 23%</dd></div>
+              </dl>
             </div>
-            <div class="project-links">
-              <a href="https://github.com/biswa-mohapatro/nirnaya" target="_blank" rel="noopener noreferrer">GitHub</a>
-              <a href="https://huggingface.co/9337aaric/Nirnaya-Flash" target="_blank" rel="noopener noreferrer">Hugging Face</a>
-              <a href="https://pypi.org/project/nirnaya/" target="_blank" rel="noopener noreferrer">PyPI</a>
-              <a href="https://biswa-mohapatro.github.io/nirnaya/" target="_blank" rel="noopener noreferrer">Write-up</a>
+            <div>
+              <h4 class="basis">Digital Donor Journey</h4>
+              <dl class="outcomes">
+                <div><dt>self-service queries per month from marketing teams</dt><dd>~500</dd></div>
+              </dl>
+            </div>
+            <div>
+              <h4 class="basis">Data Protection</h4>
+              <dl class="outcomes">
+                <div><dt>apps using shared checks for personal and health data</dt><dd>30+</dd></div>
+              </dl>
             </div>
           </div>
-          <p class="project-desc">
-            A 421M-parameter, non-generative model that answers typed questions about text (choice, yes/no,
-            ordinal score) in a single forward pass. It returns a calibrated probability for every allowed
-            outcome, so there is no output to parse. I designed, trained, evaluated and released it
-            independently on a single laptop.
-          </p>
-          <ul class="timeline-list project-points">
-            <li><strong>Architecture.</strong> A ModernBERT-large encoder with a newly initialised decision transformer and a shared marker-scoring head. Each candidate answer attends to the input, the question and the competing options.</li>
-            <li><strong>Training under hardware limits.</strong> 46 experiments in MLX on a 24 GB Apple M5 Pro. Compiling forward, backward and AdamW into one graph cut step time from 0.354 to 0.156 s and peak memory from 12.9 to 8.3 GB.</li>
-            <li><strong>Catastrophic forgetting.</strong> Sequential full fine-tuning erased earlier skills (BoolQ 0.78 &rarr; 0.45). I replaced it with a joint replay curriculum, then fitted temperature calibration on a separate held-out split.</li>
-            <li><strong>Rigorous evaluation.</strong> Deterministic, leakage-checked, SHA-256-bound datasets and a single pre-registered run on a sealed test set. Results: 77.1% accuracy (95% CI 75.0&ndash;79.2%), ECE 0.054 (down from 0.130), 98.6% accuracy at &ge;0.90 confidence, and 10 ms median latency per question.</li>
-            <li><strong>Release.</strong> A PyPI package with MLX and PyTorch runtimes, Hugging Face weights, and an Ollama-compatible HTTP server with bearer-token auth.</li>
+          <details>
+            <summary aria-label="Work highlights at Takeda">Work highlights</summary>
+            <ul class="points">
+              <li><strong>WCO Coach.</strong> I worked with centre managers to spot staffing gaps before the week begins. I designed a Databricks workflow that drafts schedules with a language model, checks staffing numbers against demand and sends the plans to managers in Teams. The pilot covers 40% of US centres. BioLife leadership validated the full rollout forecast.</li>
+              <li><strong>Digital Donor Journey.</strong> I secured production funding after showing BioLife’s Head of Business Operations a prototype that pinpointed where donors dropped out between sign-up and repeat donation. I built the pipelines and API that let 10+ analysts and leads ask questions in plain language. The system screens for sensitive data, runs generated SQL on Databricks and uses Claude to summarise results.</li>
+              <li><strong>Data Protection.</strong> I gave product teams a single service for detecting personal and health information across applications. I fine-tuned, evaluated and deployed a Llama 3.2 3B model that achieved 95% accuracy with 70 ms p95 latency.</li>
+            </ul>
+          </details>
+        </div>
+      </article>
+      <article class="job" id="invoice">
+        <div class="company">
+          <h3>Ernst &amp; Young</h3>
+          <span class="date">Jul 2024 — Sep 2025</span>
+          <p>Technology Consulting · Bengaluru</p>
+        </div>
+        <div>
+          <h3 class="position">Senior Analyst, AI Engineering</h3>
+          <p>BioLife was paying for repairs its warranties already covered. I led <strong>Invoice Guard</strong> from the first review of the problem through rollout. It checks more than 800 work orders a month and flags charges before payment.</p>
+          <p class="basis">Results in production</p>
+          <dl class="outcomes" aria-label="Results in production">
+            <div><dt>in overpayments prevented each year</dt><dd>$2M+</dd></div>
+            <div><dt>of manual review saved each month</dt><dd>145+ hours</dd></div>
+          </dl>
+          <details>
+            <summary aria-label="Work highlights at Ernst &amp; Young">Work highlights</summary>
+            <ul class="points">
+              <li><strong>Invoice Guard.</strong> Monthly review time fell from 150 hours to under five for 30+ users. I built PySpark pipelines on Databricks that use Claude to classify each repair. A separate set of rules determines warranty coverage, so reviewers can trace how the system reached its decision. I deployed the FastAPI backend on AWS Lambda and guided the TypeScript frontend work. Takeda hired me directly after the engagement.</li>
+              <li><strong>SOP Navigator.</strong> I designed a retrieval assistant using AWS Bedrock and Databricks Vector Search so compliance teams could ask questions about operating procedures.</li>
+              <li><strong>Evaluation.</strong> I created test datasets and pipelines to measure answer accuracy, faithfulness, retrieval recall, latency and hallucination rates across language model applications.</li>
+              <li><strong>Analytics.</strong> I built a natural-language tool for querying work orders that saves about 10 hours a week.</li>
+            </ul>
+          </details>
+        </div>
+      </article>
+      <article class="job" id="iamneo">
+        <div class="company">
+          <h3>Iamneo Edutech</h3>
+          <span class="date">Jun 2022 — Jun 2024</span>
+          <p>Coimbatore</p>
+        </div>
+        <div>
+          <h3 class="position">Associate Data Science Engineer</h3>
+          <p>I led the launch of <strong>Neo-screener</strong>, an AI interview and video assessment product. I also automated recurring reports so the team could spend less time compiling them.</p>
+          <p class="basis">Reporting automation</p>
+          <dl class="outcomes" aria-label="Reporting automation">
+            <div><dt>of staff time saved each week</dt><dd>20 hours</dd></div>
+          </dl>
+          <details>
+            <summary aria-label="Work highlights at Iamneo">Work highlights</summary>
+            <ul class="points">
+              <li>I trained the language models for Neo-screener in PyTorch and deployed its FastAPI backend on Azure Kubernetes Service.</li>
+              <li>I automated analytics reports using BigQuery and Cloud Functions.</li>
+            </ul>
+          </details>
+        </div>
+      </article>
+    </section>
+
+    <section class="wrap section" id="projects">
+      <div class="heading">
+        <h2>Selected projects</h2>
+        <a href="https://github.com/biswa-mohapatro" class="jump" target="_blank" rel="noopener noreferrer">More on GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="projects">
+        <article class="feature" id="nirnaya">
+          <div class="feature-top">
+            <div>
+              <div class="eyebrow">Featured project · Apache 2.0</div>
+              <h3>Nirnaya-Flash</h3>
+              <p>I trained a 421M-parameter decision model on one laptop. Given a passage and a question, it scores every possible answer in one pass. The application gets a probability for each choice in about 10 ms.</p>
+              <div class="links">
+                <a href="https://github.com/biswa-mohapatro/nirnaya" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <a href="https://huggingface.co/9337aaric/Nirnaya-Flash" target="_blank" rel="noopener noreferrer">Hugging Face <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <a href="https://pypi.org/project/nirnaya/" target="_blank" rel="noopener noreferrer">PyPI <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <a href="https://biswa-mohapatro.github.io/nirnaya/" target="_blank" rel="noopener noreferrer">Write-up <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              </div>
+            </div>
+            <div class="evaluation">
+              <div class="filters" role="group" aria-label="Which predictions to evaluate">
+                <button type="button" aria-pressed="true" data-accuracy="77.1"
+                        data-result="Across all 2,000 decisions in the held-out test set.">All decisions</button>
+                <button type="button" aria-pressed="false" data-accuracy="98.6"
+                        data-result="Only predictions with at least 90% confidence. Lower-confidence cases are excluded.">≥ 90% confidence</button>
+              </div>
+              <div aria-live="polite" aria-atomic="true">
+                <div class="score"><strong>77.1%</strong> accuracy</div>
+                <div class="matrix" aria-hidden="true"></div>
+                <p>Across all 2,000 decisions in the held-out test set.</p>
+              </div>
+            </div>
+          </div>
+          <details>
+            <summary>Training and evaluation</summary>
+            <ul class="points">
+              <li><strong>Architecture.</strong> A ModernBERT-large encoder with a newly initialised decision transformer and a shared marker-scoring head. Each candidate answer attends to the input, the question and the competing options.</li>
+              <li><strong>Training under hardware limits.</strong> 46 experiments in MLX on a 24 GB Apple M5 Pro. Compiling forward, backward and AdamW into one graph cut step time from 0.354 to 0.156 s and peak memory from 12.9 to 8.3 GB.</li>
+              <li><strong>Catastrophic forgetting.</strong> Sequential full fine-tuning erased earlier skills (BoolQ 0.78 &rarr; 0.45). I replaced it with a joint replay curriculum, then fitted temperature calibration on a separate held-out split.</li>
+              <li><strong>Rigorous evaluation.</strong> Deterministic, leakage-checked, SHA-256-bound datasets and a single pre-registered run on a sealed test set. The model reached 77.1% accuracy (95% CI 75.0&ndash;79.2%), ECE 0.054 (down from 0.130), 98.6% accuracy at &ge;0.90 confidence, and 10 ms median latency per question.</li>
+              <li><strong>Release.</strong> A PyPI package with MLX and PyTorch runtimes, Hugging Face weights, and an Ollama-compatible HTTP server with bearer-token auth.</li>
+            </ul>
+          </details>
+        </article>
+        <article class="project" id="bi">
+          <svg class="sketch" viewBox="0 0 108 40" aria-hidden="true">
+            <use href="#i-message" x="0" y="10" width="22" height="22"/>
+            <path class="wire" d="M26 20h13m29 0h12"/>
+            <use href="#i-database" x="43" y="8" width="24" height="24"/>
+            <path class="signal" pathLength="1" d="M87 29v-8m7 8V11m7 18V16" stroke-width="3"/>
+          </svg>
+          <h3><a href="https://github.com/biswa-mohapatro/conversational-bi" target="_blank" rel="noopener noreferrer">Conversational BI <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
+          <p>Ask questions in plain language. The backend generates SQL, corrects errors and streams analysis from Databricks, PostgreSQL or DuckDB.</p>
+          <div class="tags">Text-to-SQL · ChromaDB · FastAPI</div>
+        </article>
+        <article class="project" id="sdlc">
+          <svg class="sketch" viewBox="0 0 108 40" aria-hidden="true">
+            <path class="wire" d="M7 20h11c5 0 4-13 10-13h50c5 0 4 13 10 13h10M7 20h11c5 0 4 13 10 13h50c5 0 4-13 10-13h10"/>
+            <g fill="var(--paper)">
+              <circle cx="7" cy="20" r="4"/><circle cx="31" cy="7" r="4"/><circle cx="31" cy="33" r="4"/>
+              <circle cx="53" cy="7" r="4"/><circle cx="53" cy="33" r="4"/>
+              <circle cx="75" cy="7" r="4"/><circle cx="75" cy="33" r="4"/>
+            </g>
+            <circle class="signal" pathLength="1" cx="99" cy="20" r="5" fill="var(--accent)"/>
+          </svg>
+          <h3><a href="https://github.com/biswa-mohapatro/Agentic-SDLC" target="_blank" rel="noopener noreferrer">Agentic SDLC <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
+          <p>Eight GitHub Copilot agents take a feature from requirements through testing and code review. Hooks block destructive commands and log each handoff.</p>
+          <div class="tags">GitHub Copilot · MCP · Agents</div>
+        </article>
+        <article class="project" id="pragma">
+          <svg class="sketch" viewBox="0 0 108 40" aria-hidden="true">
+            <path class="wire" d="M3 20H37M72 20h8c9 0 3-14 13-14h8M72 20h29M72 20h8c9 0 3 14 13 14h8"/>
+            <use href="#i-stack" x="40" y="6" width="28" height="28"/>
+            <path class="signal" pathLength="1" d="M100 6h1m-1 14h1m-1 14h1" stroke-width="6"/>
+          </svg>
+          <h3><a href="https://github.com/biswa-mohapatro/pragma" target="_blank" rel="noopener noreferrer">Pragma <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
+          <p>A Python framework for coordinating agents across OpenAI, Anthropic, Gemini and Ollama. It isolates memory by session and runs without third-party dependencies.</p>
+          <div class="tags">Python · Multi-agent systems</div>
+        </article>
+        <article class="project" id="escalation">
+          <svg class="sketch" viewBox="0 0 108 40" aria-hidden="true">
+            <use href="#i-message" x="0" y="10" width="22" height="22"/>
+            <path class="wire" d="M26 20h14m16 0h3c12 0 8-13 20-13h8M56 20h3c12 0 8 13 20 13h8"/>
+            <path d="m40 20 8-8 8 8-8 8zM92 7l3 3 6-7"/>
+            <g class="signal">
+              <circle cx="97" cy="26" r="3.5"/>
+              <path pathLength="1" d="M90 37c0-8 14-8 14 0"/>
+            </g>
+          </svg>
+          <h3><a href="https://github.com/biswa-mohapatro/donor-escalation-agent" target="_blank" rel="noopener noreferrer">Donor Escalation Agent <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
+          <p>A support agent for plasma donors that checks ticket status, cites policy text and routes urgent or uncertain cases to a person.</p>
+          <div class="tags">Pragma · FastAPI · Ollama</div>
+        </article>
+        <article class="project" id="shield">
+          <svg class="sketch" viewBox="0 0 108 40" aria-hidden="true">
+            <path d="m9 14-6 6 6 6m15-12 6 6-6 6m-5-16-6 20"/>
+            <path class="wire" d="M35 20h11m32 0h10"/>
+            <use href="#i-shield" x="49" y="6" width="27" height="27"/>
+            <path class="signal" pathLength="1" d="m92 20 4 4 8-9" stroke-width="2.5"/>
+          </svg>
+          <h3><a href="https://github.com/biswa-mohapatro/PySheild" target="_blank" rel="noopener noreferrer">PyShield <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
+          <p>An offline validation tool for AI-generated code. It checks syntax trees, runs mutation tests and tests for sensitive data exposure without calling a model.</p>
+          <div class="tags">Python · MCP · CI/CD</div>
+        </article>
+        <article class="project" id="benchmark">
+          <svg class="sketch" viewBox="0 0 108 40" aria-hidden="true">
+            <path class="wire" d="M3 8H104M3 20H104M3 32H104"/>
+            <path d="M3 30h9l4-5 5 5h7l5-10 5 10h6l5-15 6 16 5-24 6 22 6-13 5 13h8l5-6 4 6h10"/>
+            <path class="signal" pathLength="1" d="m44 30 5-15 6 16 5-24 6 22 6-13 5 13" stroke-width="2.2"/>
+          </svg>
+          <h3><a href="https://github.com/biswa-mohapatro/ai-benchmark" target="_blank" rel="noopener noreferrer">AI Workload Benchmark <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
+          <p>A benchmark that measures how well a workstation sustains AI workloads, from local inference to LoRA fine-tuning, under increasing load.</p>
+          <div class="tags">PyTorch · Ollama · Benchmarking</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap section" id="writing">
+      <div class="heading">
+        <h2>Writing</h2>
+      </div>
+      <a class="article" href="https://biswa-mohapatro.github.io/nirnaya/" target="_blank" rel="noopener noreferrer">
+        <span class="source">Build log</span>
+        <div>
+          <h3>Training a 421M Decision Model on One Laptop: 46 Experiments, Failures, and a Reproducible Recipe</h3>
+          <p>How I handled catastrophic forgetting, calibrated predictions and tested the final model.</p>
+        </div>
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </a>
+      <a class="article" href="https://biswajit-mohapatra.medium.com/enhancing-llms-response-buffer-of-thoughts-1b334bc80ca0" target="_blank" rel="noopener noreferrer">
+        <span class="source">Medium</span>
+        <div>
+          <h3>Enhancing LLMs Response: Buffer of Thoughts</h3>
+          <p>How retrieving past reasoning patterns changes model performance and cost.</p>
+        </div>
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </a>
+      <a class="article" href="https://biswajit-mohapatra.medium.com/nlp-evolution-from-rules-to-generative-ai-e5a40163ec37" target="_blank" rel="noopener noreferrer">
+        <span class="source">Medium</span>
+        <div>
+          <h3>From Rules to Reasoning: An Intuitive Journey Through NLP’s Evolution</h3>
+          <p>A short history of language processing, from hand-written rules to transformers.</p>
+        </div>
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </a>
+      <a class="article" href="https://biswajit-mohapatra.medium.com/the-deceptive-complexity-of-a-search-bar-a-system-design-deep-dive-0574a11fd9e3" target="_blank" rel="noopener noreferrer">
+        <span class="source">Medium</span>
+        <div>
+          <h3>The Deceptive Complexity of a Search Bar</h3>
+          <p>What happens between typing a query and seeing ranked results.</p>
+        </div>
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </a>
+      <a class="article" href="https://pub.aimind.so/slopsquatting-when-ai-code-suggestions-go-bad-7a45135c4d7b" target="_blank" rel="noopener noreferrer">
+        <span class="source">AI Mind</span>
+        <div>
+          <h3>Slopsquatting: When AI Code Suggestions Go Bad</h3>
+          <p>How invented package names can put a software supply chain at risk.</p>
+        </div>
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </a>
+    </section>
+
+    <section class="wrap section split" id="skills">
+      <h2>Skills</h2>
+      <div class="skills">
+        <details id="skills-0">
+          <summary>Generative AI &amp; LLMs</summary>
+          <ul class="points">
+            <li>Foundation Models (Llama, Claude, GPT, Gemini)</li>
+            <li>Retrieval-Augmented Generation (RAG)</li>
+            <li>Text2SQL &amp; Query Routing</li>
+            <li>Prompt &amp; Context Engineering</li>
+            <li>Fine-tuning (Full / LoRA / QLoRA) &amp; Quantization (PTQ / QAT)</li>
+            <li>Probability Calibration &amp; Selective Prediction</li>
+            <li>LLM Evaluation, Model Selection &amp; Migration</li>
+            <li>Structured Output Validation &amp; Fallbacks</li>
+            <li>Guardrails &amp; PII/PHI/PCI Detection</li>
           </ul>
-          <div class="project-tags">
-            <span class="tag">Model Training</span><span class="tag">MLX</span><span class="tag">PyTorch</span><span class="tag">ModernBERT</span><span class="tag">Calibration</span><span class="tag">Evaluation</span><span class="tag">Hugging Face</span>
-          </div>
-        </div>
-
-        <div class="project-card reveal">
-          <div class="project-header">
-            <h3 class="project-title">Conversational BI</h3>
-            <a href="https://github.com/biswa-mohapatro/conversational-bi" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="GitHub">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-            </a>
-          </div>
-          <p class="project-desc">
-            LLM-powered Text-to-SQL backend that translates natural language questions into SQL, executes 
-            them against Databricks SQL, PostgreSQL or DuckDB, and returns AI-driven analysis. 
-            Features real-time WebSocket streaming, vector-based semantic query cache (ChromaDB), 
-            automatic SQL self-correction, and an interactive Streamlit UI — all driven by an 8-step orchestration pipeline.
-          </p>
-          <div class="project-tags">
-            <span class="tag">LLM</span><span class="tag">Text-to-SQL</span><span class="tag">ChromaDB</span><span class="tag">Databricks</span><span class="tag">FastAPI</span><span class="tag">NLP</span>
-          </div>
-        </div>
-
-        <div class="project-card reveal stagger-1">
-          <div class="project-header">
-            <h3 class="project-title">Agentic SDLC</h3>
-            <a href="https://github.com/biswa-mohapatro/Agentic-SDLC" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="GitHub">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-            </a>
-          </div>
-          <p class="project-desc">
-            A multi-agent software-delivery framework for GitHub Copilot that takes work from PRD to
-            deployment-ready code. Eight role-based agents (lead, PRD, planner, architect, developer, test,
-            reviewer, docs) coordinate through an orchestrator with explicit hand-offs. On-demand skills and
-            scoped instructions handle context engineering, and lifecycle hooks block destructive commands
-            and keep an audit trail.
-          </p>
-          <div class="project-tags">
-            <span class="tag">Multi-Agent</span><span class="tag">Context Engineering</span><span class="tag">MCP</span><span class="tag">GitHub Copilot</span><span class="tag">Guardrails</span>
-          </div>
-        </div>
-
-        <div class="project-card reveal">
-          <div class="project-header">
-            <h3 class="project-title">Pragma</h3>
-            <a href="https://github.com/biswa-mohapatro/pragma" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="GitHub">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-            </a>
-          </div>
-          <p class="project-desc">
-            A production-ready, stdlib-first agentic AI orchestration framework — zero mandatory runtime 
-            dependencies, pluggable across OpenAI, Anthropic, Gemini, and Ollama. Ships multi-agent pipelines 
-            with session-isolated memory, per-agent inference configuration, subprocess sandboxing, 
-            full JSONL observability, and a CLI. Designed as a lightweight, explicit alternative to LangChain and CrewAI.
-          </p>
-          <div class="project-tags">
-            <span class="tag">Python</span><span class="tag">LLM</span><span class="tag">Multi-Agent</span><span class="tag">Agentic AI</span><span class="tag">Observability</span><span class="tag">Frameworks</span>
-          </div>
-        </div>
-
-        <div class="project-card reveal stagger-1">
-          <div class="project-header">
-            <h3 class="project-title">Donor Escalation Agent</h3>
-            <a href="https://github.com/biswa-mohapatro/donor-escalation-agent" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="GitHub">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-            </a>
-          </div>
-          <p class="project-desc">
-            A tool-using support agent for plasma-donor escalations, built on Pragma and served over FastAPI (REST and WebSocket). Ten domain tools cover ticket status, SLA timelines, deferral-policy lookup and appeal eligibility, and policy text is cited verbatim rather than paraphrased. A rule-based safety guard blocks diagnosis language and PII echo, and a deterministic human-handoff signal routes urgent or uncertain cases to a person. Every step is traced to JSONL; 49 tests.
-          </p>
-          <div class="project-tags">
-            <span class="tag">Agentic AI</span><span class="tag">Tool Use</span><span class="tag">Human-in-the-Loop</span><span class="tag">Guardrails</span><span class="tag">FastAPI</span><span class="tag">Ollama</span>
-          </div>
-        </div>
-
-        <div class="project-card reveal">
-          <div class="project-header">
-            <h3 class="project-title">PyShield</h3>
-            <a href="https://github.com/biswa-mohapatro/PySheild" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="GitHub">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-            </a>
-          </div>
-          <p class="project-desc">
-            A zero-token, air-gapped, deterministic validation engine and MCP Skill Agent built to partner 
-            with external AI coding agents. Enforces a hybrid boundary: deterministic runtime validation 
-            (AST parsing, mutation testing, PII fuzzing, FIN001 policy checks, SHA-256 seals) on one side, 
-            and probabilistic AI healing on the other. Ships as both a CLI tool and an MCP server over stdio.
-          </p>
-          <div class="project-tags">
-            <span class="tag">Python</span><span class="tag">MCP</span><span class="tag">AST</span><span class="tag">Security</span><span class="tag">AI Agents</span><span class="tag">CI/CD</span>
-          </div>
-        </div>
-
-        <div class="project-card reveal stagger-1">
-          <div class="project-header">
-            <h3 class="project-title">AI Workload Benchmark</h3>
-            <a href="https://github.com/biswa-mohapatro/ai-benchmark" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="GitHub">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-            </a>
-          </div>
-          <p class="project-desc">
-            Tests whether a workstation can sustain real AI engineering work across a full session: backend workloads, local LLM inference, classical ML, deep-learning training and LoRA fine-tuning micro-loops, and GPU saturation. Runs ramp, breakpoint, capacity-search, soak and recovery algorithms, grades results against SLO gates (TTFT, TPOT, p95 latency, error rate), and reports goodput in JSON and Markdown.
-          </p>
-          <div class="project-tags">
-            <span class="tag">LLM Inference</span><span class="tag">SLOs &amp; Goodput</span><span class="tag">PyTorch</span><span class="tag">Ollama</span><span class="tag">Benchmarking</span>
-          </div>
-        </div>
-
+        </details>
+        <details id="skills-1">
+          <summary>Agentic AI &amp; Orchestration</summary>
+          <ul class="points">
+            <li>LangChain</li>
+            <li>LangSmith</li>
+            <li>DSPy (working knowledge)</li>
+            <li>Multi-Agent Systems</li>
+            <li>Agent Harness &amp; Tool-Use</li>
+            <li>Human-in-the-Loop Handoff</li>
+            <li>Model Context Protocol (MCP)</li>
+            <li>AWS Bedrock Agents</li>
+          </ul>
+        </details>
+        <details id="skills-2">
+          <summary>LLMOps &amp; Production AI</summary>
+          <ul class="points">
+            <li>MLflow (Tracking &amp; Model Registry)</li>
+            <li>CI/CD for ML (GitHub Actions)</li>
+            <li>LLM Observability &amp; Tracing</li>
+            <li>Model Monitoring &amp; Drift</li>
+            <li>Vector DBs (ChromaDB, FAISS, Databricks)</li>
+            <li>Data Quality Gates &amp; Audit Logging</li>
+            <li>Idempotent Pipelines &amp; Dispatch</li>
+          </ul>
+        </details>
+        <details id="skills-3">
+          <summary>Data Pipelines &amp; Cloud</summary>
+          <ul class="points">
+            <li>PySpark &amp; Delta Lake</li>
+            <li>Databricks (Apps, Asset Bundles, Unity Catalog, Jobs, Vector Search, Model Serving)</li>
+            <li>AWS (Bedrock, Lambda, API Gateway, S3, CloudFront)</li>
+            <li>Azure (AKS, ACR)</li>
+            <li>Microsoft Teams Adaptive Cards &amp; Power Automate</li>
+            <li>Docker &amp; Kubernetes</li>
+            <li>CloudFormation (IaC)</li>
+            <li>GCP (BigQuery)</li>
+            <li>PostgreSQL &amp; DuckDB</li>
+          </ul>
+        </details>
+        <details id="skills-4">
+          <summary>Machine Learning &amp; Languages</summary>
+          <ul class="points">
+            <li>Python</li>
+            <li>SQL</li>
+            <li>Model Training &amp; Fine-tuning</li>
+            <li>Evaluation Design (held-out tests, CIs, ECE)</li>
+            <li>Problem Decomposition</li>
+            <li>PyTorch</li>
+            <li>MLX (Apple Silicon)</li>
+            <li>Hugging Face Transformers</li>
+            <li>FastAPI (REST &amp; WebSocket)</li>
+            <li>pandas &amp; scikit-learn</li>
+            <li>TypeScript (working knowledge)</li>
+          </ul>
+        </details>
+        <details id="skills-5">
+          <summary>Leadership &amp; Product</summary>
+          <ul class="points">
+            <li>Technical Leadership</li>
+            <li>Stakeholder Management</li>
+            <li>Product Discovery &amp; User Research</li>
+            <li>Feasibility Analysis &amp; Success Metrics</li>
+            <li>Proposals &amp; RFPs</li>
+            <li>Solution &amp; Architecture Design</li>
+            <li>Release &amp; Deployment Ownership</li>
+            <li>AI Enablement &amp; Adoption</li>
+            <li>Mentoring &amp; Code Review</li>
+            <li>Security, Compliance &amp; AI Governance</li>
+          </ul>
+        </details>
       </div>
-      <div class="projects-more reveal">
-        <a href="https://github.com/biswa-mohapatro" target="_blank" rel="noopener noreferrer">More on GitHub &rarr;</a>
+    </section>
+
+    <section class="wrap section split" id="education">
+      <h2>Education</h2>
+      <div>
+        <div class="degree">
+          <h3>B.Tech, Mechanical Engineering</h3>
+          <p>GIET University · 2017 — 2021 · CGPA 8.24/10</p>
+        </div>
+        <h3>Certifications</h3>
+        <ul class="points">
+          <li>Databricks Certified Generative AI Engineer Associate</li>
+          <li>NVIDIA · Building RAG Agents with LLM</li>
+          <li>Databricks · Fundamentals of Generative AI</li>
+          <li>Full Stack Data Science Certification</li>
+          <li>Artificial Intelligence Operations</li>
+          <li>AWS Certified Generative AI Developer – Professional <span class="progress">(in progress)</span></li>
+        </ul>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Writing -->
-  <section id="writing" class="section" style="background: var(--surface);">
-    <div class="container">
-      <div class="section-header reveal">
-        <div class="section-label">04 — Writing</div>
-        <h2 class="section-title">Technical Publications</h2>
-      </div>
-      <div class="projects-grid">
-
-        <div class="project-card project-card--wide reveal">
-          <div class="project-header">
-            <h3 class="project-title">Training a 421M Decision Model on One Laptop: 46 Experiments, Failures, and a Reproducible Recipe</h3>
-            <a href="https://biswa-mohapatro.github.io/nirnaya/" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="Read the write-up">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-            </a>
-          </div>
-          <p class="project-desc">
-            The full build log behind Nirnaya-Flash, including the experiments that failed. It covers why data
-            composition mattered more than optimizer tricks, how sequential full fine-tuning caused severe
-            catastrophic forgetting, and why an improvement your evaluation cannot resolve is not evidence.
-            It ends with the training, calibration and inference recipe I would use again.
-          </p>
-          <div class="project-tags">
-            <span class="tag">Model Training</span><span class="tag">Catastrophic Forgetting</span><span class="tag">Calibration</span><span class="tag">Evaluation Design</span><span class="tag">MLX</span>
-          </div>
-        </div>
-
-        <div class="project-card reveal stagger-1">
-          <div class="project-header">
-            <h3 class="project-title">Enhancing LLMs Response: Buffer of Thoughts</h3>
-            <a href="https://biswajit-mohapatra.medium.com" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="Medium">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg>
-            </a>
-          </div>
-          <p class="project-desc">
-            Deep dive into the Buffer of Thoughts (BoT) framework for thought-augmented reasoning in large language models. 
-            Analyzes how meta-buffers, problem distillers, and thought retrieval mechanisms improve LLM accuracy by up to 
-            51% on reasoning benchmarks while reducing computational cost to 12% of traditional multi-query methods.
-          </p>
-          <div class="project-tags">
-            <span class="tag">LLM Reasoning</span><span class="tag">Chain-of-Thought</span><span class="tag">AI Research</span>
-          </div>
-        </div>
-
-        <div class="project-card reveal stagger-1">
-          <div class="project-header">
-            <h3 class="project-title">From Rules to Reasoning: NLP's Evolution</h3>
-            <a href="https://biswajit-mohapatra.medium.com" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="Medium">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg>
-            </a>
-          </div>
-          <p class="project-desc">
-            An intuitive journey tracing the paradigm shift from rule-based NLP systems to modern neural reasoning. 
-            Contextualizes today's transformer architectures and LLMs within the broader history of language understanding, 
-            providing foundational perspective on why current approaches succeed where earlier generations failed.
-          </p>
-          <div class="project-tags">
-            <span class="tag">NLP History</span><span class="tag">Transformers</span><span class="tag">Foundations</span>
-          </div>
-        </div>
-
-        <div class="project-card reveal stagger-2">
-          <div class="project-header">
-            <h3 class="project-title">The Deceptive Complexity of a Search Bar</h3>
-            <a href="https://biswajit-mohapatra.medium.com" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="Medium">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg>
-            </a>
-          </div>
-          <p class="project-desc">
-            A system design deep dive dissecting the engineering behind intelligent search systems. Covers indexing 
-            strategies, query understanding, ranking algorithms, and the infrastructure required to power modern 
-            information retrieval at scale—essential knowledge for AI engineers building RAG and semantic search.
-          </p>
-          <div class="project-tags">
-            <span class="tag">System Design</span><span class="tag">Information Retrieval</span><span class="tag">RAG</span>
-          </div>
-        </div>
-
-        <div class="project-card reveal stagger-3">
-          <div class="project-header">
-            <h3 class="project-title">Slopsquatting: AI Code Suggestions</h3>
-            <a href="https://biswajit-mohapatra.medium.com" target="_blank" rel="noopener noreferrer" class="project-link" aria-label="Medium">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg>
-            </a>
-          </div>
-          <p class="project-desc">
-            Analysis of supply chain vulnerabilities in AI-assisted coding workflows. Examines how hallucinated 
-            package names in LLM-generated code suggestions create novel security risks—typosquatting evolved—and 
-            discusses defensive strategies for enterprise development teams using Copilot, Cursor, and Claude Code.
-          </p>
-          <div class="project-tags">
-            <span class="tag">AI Security</span><span class="tag">Supply Chain</span><span class="tag">LLM Safety</span>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- Skills -->
-  <section id="skills" class="section">
-    <div class="container">
-      <div class="section-header reveal">
-        <div class="section-label">05 — Skills</div>
-        <h2 class="section-title">Engineering Depth & Leadership</h2>
-      </div>
-      <div class="skills-grid">
-        <div class="skill-category reveal">
-          <div class="skill-category-title">Generative AI & LLMs</div>
-          <div class="skill-tags">
-            <span class="skill-tag">Foundation Models (Llama, Claude, GPT, Gemini)</span>
-            <span class="skill-tag">Retrieval-Augmented Generation (RAG)</span>
-            <span class="skill-tag">Text2SQL &amp; Query Routing</span>
-            <span class="skill-tag">Prompt &amp; Context Engineering</span>
-            <span class="skill-tag">Fine-tuning (Full / LoRA / QLoRA) &amp; Quantization (PTQ / QAT)</span>
-            <span class="skill-tag">Probability Calibration &amp; Selective Prediction</span>
-            <span class="skill-tag">LLM Evaluation, Model Selection &amp; Migration</span>
-            <span class="skill-tag">Structured Output Validation &amp; Fallbacks</span>
-            <span class="skill-tag">Guardrails &amp; PII/PHI/PCI Detection</span>
-          </div>
-        </div>
-
-        <div class="skill-category reveal stagger-1">
-          <div class="skill-category-title">Agentic AI & Orchestration</div>
-          <div class="skill-tags">
-            <span class="skill-tag">LangChain</span>
-            <span class="skill-tag">LangSmith</span>
-            <span class="skill-tag">DSPy (working knowledge)</span>
-            <span class="skill-tag">Multi-Agent Systems</span>
-            <span class="skill-tag">Agent Harness &amp; Tool-Use</span>
-            <span class="skill-tag">Human-in-the-Loop Handoff</span>
-            <span class="skill-tag">Model Context Protocol (MCP)</span>
-            <span class="skill-tag">AWS Bedrock Agents</span>
-          </div>
-        </div>
-
-        <div class="skill-category reveal stagger-2">
-          <div class="skill-category-title">LLMOps & Production AI</div>
-          <div class="skill-tags">
-            <span class="skill-tag">MLflow (Tracking &amp; Model Registry)</span>
-            <span class="skill-tag">CI/CD for ML (GitHub Actions)</span>
-            <span class="skill-tag">LLM Observability &amp; Tracing</span>
-            <span class="skill-tag">Model Monitoring &amp; Drift</span>
-            <span class="skill-tag">Vector DBs (ChromaDB, FAISS, Databricks)</span>
-            <span class="skill-tag">Data Quality Gates &amp; Audit Logging</span>
-            <span class="skill-tag">Idempotent Pipelines &amp; Dispatch</span>
-          </div>
-        </div>
-
-        <div class="skill-category reveal stagger-3">
-          <div class="skill-category-title">Data Pipelines & Cloud</div>
-          <div class="skill-tags">
-            <span class="skill-tag">PySpark &amp; Delta Lake</span>
-            <span class="skill-tag">Databricks (Apps, Asset Bundles, Unity Catalog, Jobs, Vector Search, Model Serving)</span>
-            <span class="skill-tag">AWS (Bedrock, Lambda, API Gateway, S3, CloudFront)</span>
-            <span class="skill-tag">Azure (AKS, ACR)</span>
-            <span class="skill-tag">Microsoft Teams Adaptive Cards &amp; Power Automate</span>
-            <span class="skill-tag">Docker &amp; Kubernetes</span>
-            <span class="skill-tag">CloudFormation (IaC)</span>
-            <span class="skill-tag">GCP (BigQuery)</span>
-            <span class="skill-tag">PostgreSQL &amp; DuckDB</span>
-          </div>
-        </div>
-
-        <div class="skill-category reveal stagger-4">
-          <div class="skill-category-title">Machine Learning & Languages</div>
-          <div class="skill-tags">
-            <span class="skill-tag">Python</span>
-            <span class="skill-tag">SQL</span>
-            <span class="skill-tag">Model Training &amp; Fine-tuning</span>
-            <span class="skill-tag">Evaluation Design (held-out tests, CIs, ECE)</span>
-            <span class="skill-tag">Problem Decomposition</span>
-            <span class="skill-tag">PyTorch</span>
-            <span class="skill-tag">MLX (Apple Silicon)</span>
-            <span class="skill-tag">Hugging Face Transformers</span>
-            <span class="skill-tag">FastAPI (REST &amp; WebSocket)</span>
-            <span class="skill-tag">pandas &amp; scikit-learn</span>
-            <span class="skill-tag">TypeScript (working knowledge)</span>
-          </div>
-        </div>
-
-        <div class="skill-category reveal stagger-5">
-          <div class="skill-category-title">Leadership & Product</div>
-          <div class="skill-tags">
-            <span class="skill-tag">Technical Leadership</span>
-            <span class="skill-tag">Stakeholder Management</span>
-            <span class="skill-tag">Product Discovery &amp; User Research</span>
-            <span class="skill-tag">Feasibility Analysis &amp; Success Metrics</span>
-            <span class="skill-tag">Proposals &amp; RFPs</span>
-            <span class="skill-tag">Solution &amp; Architecture Design</span>
-            <span class="skill-tag">Release &amp; Deployment Ownership</span>
-            <span class="skill-tag">AI Enablement &amp; Adoption</span>
-            <span class="skill-tag">Mentoring &amp; Code Review</span>
-            <span class="skill-tag">Security, Compliance &amp; AI Governance</span>
-          </div>
+    <section class="section" id="contact">
+      <div class="wrap">
+        <h2>Get in touch<span>.</span></h2>
+        <p>I’m open to senior, lead and forward-deployed AI roles where I can work directly with users. I’m based in Bengaluru and happy to travel.</p>
+        <a class="email" href="mailto:biswajit-mohapatra@hotmail.com">biswajit-mohapatra@hotmail.com</a>
+        <div class="links">
+          <a href="https://github.com/biswa-mohapatro" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a href="https://www.linkedin.com/in/biswajit-mohapatro" target="_blank" rel="noopener noreferrer">LinkedIn <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a href="https://biswajit-mohapatra.medium.com" target="_blank" rel="noopener noreferrer">Medium <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a href="tel:+919337820819">+91 933-782-0819</a>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- Education -->
-  <section id="education" class="section" style="background: var(--surface);">
-    <div class="container">
-      <div class="section-header reveal">
-        <div class="section-label">06 — Education</div>
-        <h2 class="section-title">Academic Background</h2>
-      </div>
-      <div class="edu-grid">
-        <div class="edu-card reveal">
-          <span class="edu-year">2017 — 2021</span>
-          <div class="edu-degree">B.Tech, Mechanical Engineering</div>
-          <div class="edu-school">GIET University</div>
-          <div class="edu-meta">CGPA: 8.24/10</div>
-        </div>
-      </div>
-
-      <div class="certs reveal">
-        <h3 class="certs-title">Certifications</h3>
-        <div class="certs-list">
-          <span class="cert-badge">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            Databricks Certified Generative AI Engineer Associate
-          </span>
-          <span class="cert-badge">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            NVIDIA: Building RAG Agents with LLM
-          </span>
-          <span class="cert-badge">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            Databricks: Fundamentals of Generative AI
-          </span>
-          <span class="cert-badge">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            Full Stack Data Science Certification
-          </span>
-          <span class="cert-badge">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            Artificial Intelligence Operations
-          </span>
-          <span class="cert-badge cert-in-progress">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            AWS Certified Generative AI Developer &ndash; Professional <span class="cert-status">In Progress</span>
-          </span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact -->
-  <section id="contact" class="section">
-    <div class="container">
-      <div class="contact-content reveal">
-        <h2 class="contact-title">Let's Build Something Intelligent</h2>
-        <p class="contact-desc">
-          I'm open to senior, lead and forward-deployed AI roles where I can work directly with users,
-          own high-stakes delivery, and put AI to work on real business problems.
-        </p>
-        <div class="contact-links">
-          <a href="https://github.com/biswa-mohapatro" target="_blank" rel="noopener noreferrer" class="contact-link">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-            GitHub
-          </a>
-          <a href="https://www.linkedin.com/in/biswajit-mohapatro" target="_blank" rel="noopener noreferrer" class="contact-link">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-            LinkedIn
-          </a>
-          <a href="https://biswajit-mohapatra.medium.com" target="_blank" rel="noopener noreferrer" class="contact-link">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg>
-            Medium
-          </a>
-          <a href="mailto:biswajit-mohapatra@hotmail.com" class="contact-link">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-            Email
-          </a>
-          <a href="tel:+919337820819" class="contact-link">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-            Phone
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
+    </section>
+  </main>
   <footer>
-    <div class="container">
-      <p class="footer-text">Biswajit Mohapatra · Senior AI Engineer · <span id="footer-year"></span></p>
+    <div class="wrap">
+      <span>© <span id="year"></span> Biswajit Mohapatro</span>
+      <a class="jump" href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a>
     </div>
   </footer>
-
+  <dialog id="explorer" aria-label="Explore Biswajit’s portfolio">
+    <div class="explorer-layout">
+      <div class="explorer-bar">
+        <div role="group" aria-label="Choose a tool">
+          <button type="button" data-mode="ask" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Ask Biswajit</button>
+          <button type="button" data-mode="role" aria-pressed="false">Role Explorer</button>
+        </div>
+        <button type="button" class="dismiss" aria-label="Close and clear"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="explorer-body">
+        <section id="ask-view">
+          <div class="ask-intro">
+            <h2>What would you like to know<span>?</span></h2>
+            <p>Explore Biswajit’s work and skills. Enable AI chat for follow-up questions, or search the portfolio below.</p>
+            <div class="starters">
+              <button>What business impact has he delivered?</button>
+              <button>Has he led a team and worked with customers?</button>
+              <button>What has he built with language models?</button>
+              <button>How does he protect sensitive data?</button>
+            </div>
+          </div>
+          <div class="conversation" role="log" aria-label="Portfolio questions and answers"></div>
+        </section>
+        <section id="role-view" hidden>
+          <h2>Explore a role<span>.</span></h2>
+          <p>Paste a job description to find examples of Biswajit’s work. You decide how they relate to your role.</p>
+          <form id="role-form" autocomplete="off">
+            <label for="description">Role or requirements</label>
+            <textarea id="description" rows="6" maxlength="16000" placeholder="We’re looking for someone to lead applied AI projects, deploy models and work with business teams…" required spellcheck="false"></textarea>
+            <div class="form-actions">
+              <button type="button" class="sample">Try an example</button>
+              <button class="button find" type="submit">Find examples <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
+            </div>
+          </form>
+          <div class="matches" aria-live="polite"></div>
+        </section>
+      </div>
+      <form id="ask-form" autocomplete="off">
+        <div class="ask-row">
+          <input id="question" aria-label="Question about Biswajit" maxlength="500" placeholder="Ask about Biswajit…" required spellcheck="false">
+          <button type="submit" aria-label="Ask question"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
+        </div>
+      </form>
+      <div class="local-tools">
+        <div class="local-info">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+          <div><strong>Runs on this device</strong><span class="engine-status" role="status">Portfolio search · Clears on close</span></div>
+        </div>
+        <button type="button" class="model-toggle" aria-expanded="false" aria-controls="model-options">Enable AI chat</button>
+      </div>
+      <div id="model-options" hidden>
+        <p>MiniLM finds examples. SmolLM2 writes replies using approved facts and phrases. Both run in your browser. Questions and job descriptions clear when you close.</p>
+        <button type="button" class="install">Enable on this device · 191 MB</button>
+      </div>
+    </div>
+  </dialog>
+  <script defer src="./assistant/evidence.js"></script>
+  <script defer src="./assistant/search.js"></script>
+  <script defer src="./assistant/conversation.js"></script>
+  <script defer src="./assistant/ui.js"></script>
   <script>
-    document.getElementById('footer-year').textContent = new Date().getFullYear();
+    document.getElementById('year').textContent = new Date().getFullYear();
 
-    // Role line: slow crossfade
-    const roles = ["Senior AI Engineer", "Forward Deployed AI Engineer", "GenAI Engineer", "LLM & Agentic Systems Builder"];
-    const roleEl = document.getElementById('roleText');
-    let roleIndex = 0;
-    function typeEffect() {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      setInterval(() => {
-        roleEl.classList.add('out');
-        setTimeout(() => {
-          roleIndex = (roleIndex + 1) % roles.length;
-          roleEl.textContent = roles[roleIndex];
-          roleEl.classList.remove('out');
-        }, 450);
-      }, 3600);
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-    const navbar = document.getElementById('navbar');
-    window.addEventListener('scroll', () => {
-      navbar.classList.toggle('scrolled', window.scrollY > 50);
+    const menu = document.querySelector('.menu');
+    const header = document.querySelector('header');
+    const closeMenu = () => menu.setAttribute('aria-expanded', 'false');
+    menu.addEventListener('click', () => {
+      menu.setAttribute('aria-expanded', menu.getAttribute('aria-expanded') !== 'true');
+    });
+    document.addEventListener('click', event => {
+      if (!menu.contains(event.target)) closeMenu();
+    });
+    document.addEventListener('focusin', event => {
+      if (!header.contains(event.target)) closeMenu();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+        closeMenu();
+        menu.focus();
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 900) closeMenu();
     });
 
-    document.getElementById('menuBtn').addEventListener('click', () => {
-      document.getElementById('mobileNav').classList.toggle('active');
-    });
-
-
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-
-    // Hero visual: slowly rotating constellation sphere
-    (function () {
-      const canvas = document.getElementById('heroCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const N = 150, K = 3;
-      let w, h, R, cx, cy, rotY = 0, tiltX = 0.38, targetTilt = 0.38, targetYaw = 0, yaw = 0;
-      let running = true, pulses = [], lastPulse = 0;
-      // Fibonacci sphere
-      const pts = [];
-      const golden = Math.PI * (3 - Math.sqrt(5));
-      for (let i = 0; i < N; i++) {
-        const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), t = golden * i;
-        pts.push({ x: Math.cos(t) * r, y, z: Math.sin(t) * r, accent: Math.random() < 0.14 });
-      }
-      // Connect each point to its K nearest neighbours
-      const edges = [], seen = new Set();
-      pts.forEach((a, i) => {
-        pts.map((b, j) => [j, (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2])
-          .filter(([j]) => j !== i).sort((p, q) => p[1] - q[1]).slice(0, K)
-          .forEach(([j]) => { const key = i < j ? i + '-' + j : j + '-' + i; if (!seen.has(key)) { seen.add(key); edges.push([i, j]); } });
+    const links = [...document.querySelectorAll('nav a')];
+    const sections = links.map(link => document.querySelector(link.hash));
+    let activeSection;
+    function highlightSection() {
+      let current = -1;
+      sections.forEach((section, index) => {
+        if (section.getBoundingClientRect().top <= header.offsetHeight + 70) current = index;
       });
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = canvas.clientWidth; h = canvas.clientHeight;
-        canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        R = Math.min(w, h) * 0.38; cx = w / 2; cy = h / 2;
-      }
-      function project(p) {
-        const a = rotY + yaw, ca = Math.cos(a), sa = Math.sin(a);
-        let x = p.x * ca + p.z * sa, z = -p.x * sa + p.z * ca, y = p.y;
-        const ct = Math.cos(tiltX), st = Math.sin(tiltX);
-        const y2 = y * ct - z * st, z2 = y * st + z * ct;
-        const f = 3.2, s = f / (f + z2);
-        return { x: cx + x * R * s, y: cy + y2 * R * s, depth: (1 - z2) / 2 };
-      }
-      function draw(now) {
-        ctx.clearRect(0, 0, w, h);
-        const P = pts.map(project);
-        // equator ring
-        ctx.strokeStyle = 'rgba(13,148,136,0.10)'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.ellipse(cx, cy, R * 1.18, R * 1.18 * Math.sin(tiltX) * 0.9 + 6, 0, 0, Math.PI * 2); ctx.stroke();
-        for (const [i, j] of edges) {
-          const a = P[i], b = P[j], d = (a.depth + b.depth) / 2;
-          ctx.strokeStyle = 'rgba(13,148,136,' + (0.03 + d * d * 0.32).toFixed(3) + ')';
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        }
-        P.forEach((q, i) => {
-          const d = q.depth, acc = pts[i].accent;
-          ctx.fillStyle = acc ? 'rgba(13,148,136,' + (0.25 + d * 0.75).toFixed(3) + ')' : 'rgba(87,83,78,' + (0.12 + d * 0.5).toFixed(3) + ')';
-          ctx.beginPath(); ctx.arc(q.x, q.y, (acc ? 1.6 : 1.1) + d * (acc ? 1.6 : 1.1), 0, Math.PI * 2); ctx.fill();
-        });
-        // a few soft pulses travelling along front-facing edges
-        if (now - lastPulse > 1100 && pulses.length < 3) {
-          const e = edges[Math.floor(Math.random() * edges.length)];
-          if ((P[e[0]].depth + P[e[1]].depth) / 2 > 0.6) { pulses.push({ e, t: 0 }); lastPulse = now; }
-        }
-        pulses = pulses.filter(pl => pl.t <= 1);
-        for (const pl of pulses) {
-          pl.t += 0.012;
-          const a = P[pl.e[0]], b = P[pl.e[1]], x = a.x + (b.x - a.x) * pl.t, y = a.y + (b.y - a.y) * pl.t;
-          const fade = Math.sin(Math.PI * pl.t);
-          const g = ctx.createRadialGradient(x, y, 0, x, y, 6);
-          g.addColorStop(0, 'rgba(13,148,136,' + (0.8 * fade).toFixed(3) + ')'); g.addColorStop(1, 'rgba(13,148,136,0)');
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-      function step(now) {
-        if (!running) return;
-        rotY += 0.0016;
-        tiltX += (targetTilt - tiltX) * 0.03; yaw += (targetYaw - yaw) * 0.03;
-        draw(now);
-        requestAnimationFrame(step);
-      }
-      resize();
-      new ResizeObserver(() => { resize(); if (reduceMotion) draw(0); }).observe(canvas);
-      if (reduceMotion) { draw(0); return; }
-      requestAnimationFrame(step);
-      document.querySelector('.hero').addEventListener('pointermove', e => {
-        const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
-        targetYaw = nx * 0.35; targetTilt = 0.38 + ny * 0.2;
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) current = sections.length - 1;
+      if (current === activeSection) return;
+      activeSection = current;
+      links.forEach((link, index) => {
+        if (index === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
       });
-      const setRunning = on => { const was = running; running = on; if (on && !was) requestAnimationFrame(step); };
-      new IntersectionObserver(([e]) => setRunning(e.isIntersecting && !document.hidden)).observe(canvas);
-      document.addEventListener('visibilitychange', () => setRunning(!document.hidden));
-    })();
-
-    // Timeline line fills with scroll; dots fill when reached
-    const timeline = document.querySelector('.timeline');
-    const tlObserver = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('active'); }), { threshold: 0.3 });
-    document.querySelectorAll('.timeline-item').forEach(el => tlObserver.observe(el));
-
-    // Scroll progress and active nav link
-    const progress = document.getElementById('scrollProgress');
-    const navLinks = [...document.querySelectorAll('.nav-links a[href^="#"]')];
-    const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
-    let ticking = false;
-    function onScroll() {
-      const max = document.documentElement.scrollHeight - innerHeight;
-      progress.style.transform = 'scaleX(' + (max > 0 ? scrollY / max : 0) + ')';
-      const r = timeline.getBoundingClientRect();
-      timeline.style.setProperty('--tl', Math.min(1, Math.max(0, (innerHeight * 0.7 - r.top) / r.height)).toFixed(3));
-      let activeId = null;
-      sections.forEach(s => { if (s.getBoundingClientRect().top < innerHeight * 0.35) activeId = s.id; });
-      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + activeId));
-      ticking = false;
     }
-    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-    onScroll();
+    addEventListener('scroll', highlightSection, { passive: true });
+    addEventListener('resize', highlightSection);
+    document.addEventListener('toggle', highlightSection, true);
+    highlightSection();
 
-    typeEffect();
+    // Sample the same height field for the wireframe and its three orange points.
+    // Only the height changes during a wave, so cache the expensive surface math.
+    const canvas = document.querySelector('.landscape');
+    const ctx = canvas.getContext('2d');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const hero = document.querySelector('.hero');
+    const paper = getComputedStyle(document.body).backgroundColor;
+    const orange = getComputedStyle(document.body).getPropertyValue('--accent').trim();
+    const bell = x => Math.exp(-x * x);
+    function sample(x, z) {
+      const base = 306 + 311 * z
+        - 165 * bell((x - 590 - 100 * z) / 118) * bell((z - .23) / .25)
+        - 128 * bell((x - 340 + 110 * z) / 118) * bell((z - .42) / .22)
+        - 123 * bell((x - 650 + 245 * z) / 165) * bell((z - .73) / .2)
+        - 58 * bell((x - 103) / 160) * bell((z - .75) / .3)
+        + 23 * Math.sin(x * .014 + z * 7)
+        + 15 * Math.cos(x * .022 - z * 5)
+        + 9 * Math.sin(x * .033 + z * 4);
+      const phase = x * .011 - z * 4;
+      return { x, base, y: base, a: Math.sin(phase), b: Math.cos(phase) };
+    }
+    const markers = [sample(258, .44), sample(483, .8), sample(686, .39)];
+    let grid, compact, fades;
+
+    function sizeLandscape() {
+      const width = canvas.clientWidth;
+      compact = width < 620;
+      canvas.width = Math.min(1660, Math.round(width * devicePixelRatio));
+      canvas.height = Math.round(canvas.width * 640 / 830);
+      ctx.scale(canvas.width / 830, canvas.height / 640);
+      const rows = compact ? 59 : 92;
+      const spacing = compact ? 8 : 5.5;
+      const half = Math.ceil(445 / spacing);
+      grid = Array.from({ length: rows + 1 }, (_, row) => {
+        const z = row / rows;
+        return Array.from({ length: 2 * half + 1 }, (_, column) =>
+          sample(435 + (column - half) * spacing * (1 + z * .6) - 70 * z, z));
+      });
+      function fade(x, y, stops) {
+        const gradient = ctx.createLinearGradient(0, 0, x, y);
+        for (const [offset, alpha] of stops) gradient.addColorStop(offset, 'rgba(0,0,0,' + alpha + ')');
+        return gradient;
+      }
+      fades = [
+        fade(830, 0, [[0,0],[.1,.04],[.32,1],[.86,1],[1,0]]),
+        fade(0, 640, [[0,0],[.13,1],[.69,1],[.87,.28],[1,0]])
+      ];
+      drawLandscape();
+    }
+
+    function drawLandscape(a = 0, b = 0, rise = 0) {
+      function dot(x, y, radius, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, 830, 640);
+      ctx.fillStyle = '#1c1c1a35';
+      for (let x = 30; x < 830; x += 20) {
+        for (let y = 20; y < 640; y += 20) ctx.fillRect(x - .7, y - .7, 1.4, 1.4);
+      }
+      ctx.strokeStyle = '#272724';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (const [x, y] of [[190,160], [690,100]]) {
+        ctx.moveTo(x - 6, y);
+        ctx.lineTo(x + 6, y);
+        ctx.moveTo(x, y - 6);
+        ctx.lineTo(x, y + 6);
+      }
+      ctx.stroke();
+      dot(495, 216 + rise, 131, orange);
+
+      // Back-to-front rows hide the mesh behind each ridge.
+      let last;
+      ctx.fillStyle = paper;
+      for (const row of grid) {
+        ctx.beginPath();
+        for (const p of row) {
+          p.y = p.base + p.a * a + p.b * b;
+          ctx.lineTo(p.x, p.y);
+        }
+        ctx.lineTo(930, 690);
+        ctx.lineTo(-100, 690);
+        ctx.fill();
+        ctx.lineWidth = compact ? 1.25 : .86;
+        ctx.stroke();
+        if (last) {
+          ctx.beginPath();
+          for (let i = 0; i < row.length; i++) {
+            if (last[i].y > row[i].y) continue;
+            ctx.moveTo(last[i].x, last[i].y);
+            ctx.lineTo(row[i].x, row[i].y);
+          }
+          ctx.lineWidth = compact ? 1.05 : .67;
+          ctx.stroke();
+        }
+        last = row;
+      }
+      for (const p of markers) {
+        const y = p.base + p.a * a + p.b * b;
+        dot(p.x, y, 7, paper);
+        dot(p.x, y, 5, orange);
+      }
+      ctx.globalCompositeOperation = 'destination-in';
+      for (const fade of fades) {
+        ctx.fillStyle = fade;
+        ctx.fillRect(0, 0, 830, 640);
+      }
+    }
+
+    // Settle after the introduction or pointer movement. No idle animation loop.
+    if (ctx) {
+      let frame = 0, lastDraw = 0, start = 0, shift = 0, target = 0;
+      let visible = false, firstView = true;
+      function animate(now) {
+        frame = 0;
+        if (!visible || motion.matches) return;
+        if (now - lastDraw < 32) {
+          frame = requestAnimationFrame(animate);
+          return;
+        }
+        lastDraw = now;
+        const t = start ? Math.min(1, (now - start) / 3800) : 1;
+        const wave = 17 * Math.sin(Math.PI * t);
+        shift += (target - shift) * .16;
+        drawLandscape(wave * Math.cos(t * 5) + shift, wave * Math.sin(t * 5), 55 * (1 - t) ** 4);
+        if (t < 1 || Math.abs(target - shift) > .07) frame = requestAnimationFrame(animate);
+      }
+      function move(next) {
+        target = next;
+        if (visible && !motion.matches && !frame) frame = requestAnimationFrame(animate);
+      }
+      function setVisible(value) {
+        visible = value;
+        if (value && firstView && !motion.matches) start = performance.now();
+        if (value) firstView = false;
+        if (!value || motion.matches) {
+          start = shift = target = 0;
+          if (grid) drawLandscape();
+        } else move(0);
+      }
+      sizeLandscape();
+      if ('ResizeObserver' in window) new ResizeObserver(sizeLandscape).observe(canvas);
+      else window.addEventListener('resize', sizeLandscape);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting)).observe(canvas);
+      } else setVisible(true);
+      hero.addEventListener('pointermove', event => {
+        if (event.pointerType === 'mouse') move(22 * (event.clientX / innerWidth - .5));
+      });
+      hero.addEventListener('pointerleave', () => move(0));
+      motion.addEventListener('change', () => setVisible(visible));
+    }
+
+    // Only illustrate cards as they reach the reader. All text stays visible.
+    if ('IntersectionObserver' in window && !motion.matches) {
+      const illustrations = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('in-view');
+          illustrations.unobserve(entry.target);
+          setTimeout(() => entry.target.classList.remove('in-view'), 950);
+        }
+      }, { threshold: .25 });
+      document.querySelectorAll('.project, .evaluation').forEach(element => illustrations.observe(element));
+    }
+
+    // Compare published results for the full set and its high-confidence subset.
+    const evaluation = document.querySelector('.evaluation');
+    const filters = evaluation.querySelectorAll('button');
+    filters.forEach(button => button.addEventListener('click', () => {
+      evaluation.classList.remove('in-view');
+      filters.forEach(filter => filter.setAttribute('aria-pressed', filter === button));
+      evaluation.querySelector('.score strong').textContent = button.dataset.accuracy + '%';
+      evaluation.querySelector('p').textContent = button.dataset.result;
+      evaluation.style.setProperty('--accuracy', Number(button.dataset.accuracy) / 100);
+    }));
   </script>
 </body>
 </html>

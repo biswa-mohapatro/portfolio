@@ -1,0 +1,154 @@
+/* Scoped to the two entry points and their shared native dialog. */
+.open-explorer[hidden], #explorer [hidden] { display: none !important; }
+.open-explorer .icon, #explorer [data-mode] .icon, #explorer h2 span { color: var(--accent); }
+.experience-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.experience-heading button.open-explorer { font-size: .88rem; min-height: 42px; padding-inline: 14px; gap: 8px; }
+body:has(#explorer[open]) { overflow: hidden; }
+#explorer {
+  width: min(640px, 94vw);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: auto;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 21px;
+  box-shadow: 0 32px 110px #18171435;
+  --pad: clamp(20px, 4vw, 36px);
+}
+#explorer[open] { animation: enter .22s ease-out; }
+#explorer::backdrop { background: rgb(28 28 24 / 35%); backdrop-filter: blur(5px); }
+.explorer-layout { height: min(720px, 91vh); height: min(720px, 91dvh); display: flex; flex-direction: column; }
+.explorer-layout > * { flex: none; }
+.explorer-bar, .explorer-bar div, .explorer-bar button, .form-actions, .ask-row, .local-tools, .local-info {
+  display: flex;
+  align-items: center;
+}
+.explorer-bar, .form-actions, .local-tools { justify-content: space-between; }
+.explorer-bar { padding: 0 var(--pad); border-bottom: 1px solid var(--line); }
+.explorer-bar div { gap: 30px; }
+.explorer-bar button { font-size: .93rem; font-weight: 550; letter-spacing: -.025em; color: var(--muted); gap: 8px; }
+.explorer-bar [data-mode] { min-height: 68px; border-bottom: 2px solid transparent; }
+.explorer-bar [aria-pressed="true"] { border-bottom-color: var(--accent); color: var(--ink); }
+.explorer-bar .dismiss { font-size: 1.12rem; width: 44px; height: 44px; justify-content: center; margin-right: -11px; }
+.explorer-layout button:hover, #explorer a:hover { color: var(--rust); }
+.explorer-layout .explorer-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 28px var(--pad) 21px; overscroll-behavior: contain; }
+#explorer h2 { font-size: clamp(1.7rem, 4vw, 2.18rem); letter-spacing: -.05em; margin: 4px 0 12px; text-wrap: initial; }
+#explorer h2::before { content: none; }
+#explorer p { font-size: .96rem; line-height: 1.57; }
+.starters { margin-top: 25px; }
+.starters button {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  font-size: .95rem;
+  min-height: 54px;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  line-height: 1.45;
+  letter-spacing: -.015em;
+}
+.starters button::after { content: '↗'; margin-left: auto; color: var(--muted); }
+#explorer .question { background: #edece7; color: var(--ink); border-radius: 14px 14px 3px 14px; width: fit-content; max-width: 92%; padding: 10px 16px; margin-left: auto; overflow-wrap: anywhere; }
+.turn + .turn { margin-top: 30px; }
+#explorer .reply { margin-top: 19px; }
+#explorer .reply p { color: #43443f; }
+#explorer .reply .note { color: var(--muted); font-size: .87rem; margin: 8px 0 12px; }
+#explorer .reply a { text-decoration: underline; text-underline-offset: 3px; }
+#explorer .example { padding: 15px 0; }
+#explorer .example + .example { border-top: 1px solid var(--line); }
+#explorer .example h3 { font-size: 1.03rem; letter-spacing: -.02em; margin-bottom: 7px; line-height: 1.4; }
+#explorer .example a { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; margin-bottom: -6px; font-weight: 550; font-size: .83rem; color: var(--rust); text-decoration: none; }
+#explorer .example a:hover { text-decoration: underline; }
+#explorer .example a::after { content: '↗'; }
+#explorer .more { min-height: 44px; padding: 0 15px; font-size: .88rem; }
+#ask-form { padding: 9px var(--pad) 18px; }
+.ask-row { background: white; border-radius: 12px; border: 1px solid #c9c8c0; padding: 8px 8px 8px 15px; gap: 8px; }
+.ask-row:focus-within, #explorer textarea:focus { border-color: var(--rust); box-shadow: 0 0 0 2px #fa562614; }
+#explorer input, #explorer textarea { color: var(--ink); font: 400 1rem/1.55 'Inter', 'Helvetica Neue', Arial, sans-serif; outline: none; }
+#question { width: 100%; min-width: 0; padding: 0; border: none; background: transparent; }
+.ask-row button, #explorer .find { background: var(--ink); color: white; border: 0; }
+.ask-row button { flex: none; width: 42px; height: 42px; border-radius: 8px; display: grid; place-items: center; }
+#explorer button[type="submit"]:hover { color: white; background: #403f39; }
+#explorer button:disabled { opacity: .6; cursor: wait; }
+#role-form { margin-top: 25px; }
+#role-form label { display: block; font-size: .89rem; font-weight: 550; margin-bottom: 6px; }
+#description { display: block; width: 100%; resize: vertical; min-height: 105px; padding: 13px 16px; border-radius: 12px; border: 1px solid #c9c8c0; }
+#explorer .find { font-size: .89rem; min-height: 45px; padding-inline: 17px; gap: 9px; }
+.form-actions { margin: 14px 0; gap: 10px; flex-wrap: wrap; }
+.sample, .edit-role, .model-toggle, #model-options button { font-size: .85rem; font-weight: 550; color: var(--rust); min-height: 44px; }
+.edit-role { float: right; margin-top: -10px; margin-left: 15px; }
+.matches:not(:empty) { margin-top: 28px; }
+#explorer .topics {
+  margin-bottom: 6px;
+  font: .72rem/1.5 var(--mono);
+  color: var(--rust);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+#explorer .matches .reply > h3 { font-size: 1.25rem; }
+.local-tools { padding: 11px var(--pad); gap: 12px; border-top: 1px solid var(--line); }
+.local-info { gap: 10px; }
+.local-info .icon { color: #367b58; }
+.local-info strong, .local-info span { display: block; font-size: .77rem; line-height: 1.55; }
+.local-info span { color: var(--muted); }
+.model-toggle { white-space: nowrap; font-size: .79rem; }
+#model-options { padding: 0 var(--pad) 10px; }
+#model-options p { font-size: .8rem; }
+#model-options .install { font-size: .82rem; }
+@media (max-width: 600px) {
+  #explorer { width: 100%; max-height: 100%; border-radius: 0; border: 0; }
+  .explorer-layout { height: 100vh; height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
+  .explorer-bar div { gap: 19px; }
+  .explorer-bar button { font-size: .88rem; }
+  .explorer-bar [data-mode] { min-height: 58px; gap: 5px; }
+  .explorer-layout .explorer-body { padding-top: 21px; }
+  .local-info .icon { display: none; }
+  .local-tools { padding-block: 7px; }
+  #ask-form { padding-bottom: 12px; }
+  .experience-heading button.open-explorer { font-size: .81rem; padding-inline: 10px; }
+}
+@media (max-width: 370px) {
+  #explorer { --pad: 15px; }
+  .explorer-bar div { gap: 12px; }
+  .explorer-bar button, #explorer .find, .sample { font-size: .81rem; }
+  .local-info span, .model-toggle { font-size: .72rem; }
+  #explorer .find { padding-inline: 10px; }
+}
+@media (max-height: 510px) {
+  .explorer-layout { overflow: auto; }
+  .explorer-layout .explorer-body { min-height: 120px; }
+  .explorer-bar [data-mode] { min-height: 46px; }
+  .local-tools, #ask-form { padding-block: 4px; }
+}
+#explorer .trace { color: var(--muted); font: .73rem/1.55 var(--mono); }
+#explorer .generated .trace { display: inline-block; margin-left: 16px; }
+#explorer .generated p { color: var(--ink); font-size: 1rem; }
+#explorer .generated { padding-top: 5px; }
+#explorer .generated + .example::before {
+  content: 'From the portfolio'; display: block; font-size: .76rem;
+  color: var(--muted); margin-bottom: 8px;
+}
+@media (max-width: 440px) {
+  #explorer .generated .trace { display: block; margin: 5px 0 0; }
+  #explorer .model-toggle { white-space: normal; max-width: 40%; text-align: right; }
+}
+#explorer .discuss { display: block; color: var(--rust); font-size: .87rem; font-weight: 550; min-height: 42px; }
+#explorer .discuss:hover { text-decoration: underline; text-underline-offset: 3px; }
+#explorer .streaming p::after {
+  content: '';
+  display: inline-block;
+  width: .42em;
+  height: .42em;
+  margin-left: .26em;
+  vertical-align: .12em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #explorer .streaming p::after { animation: reply-pulse .75s ease-in-out infinite alternate; }
+}
+@keyframes reply-pulse { to { opacity: .32; } }

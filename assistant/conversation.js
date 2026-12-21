@@ -1,0 +1,176 @@
+// Every path through an entry must be true independently of the question.
+// Keep figures and qualifications together. Only reviewed copy goes inside
+// a grammar. Neither query text nor search synonyms are output vocabulary.
+window.portfolioChat = (() => {
+  const stories = {
+    'Leading AI delivery': {
+      // Keep the founding role and its organisational scope in one indivisible claim.
+      intro: ['At Takeda ICC India, {Biswajit Mohapatro|Biswajit} is a founding GenAI Engineer dedicated to PDT. He leads {a team of three engineers|three engineers}.'],
+      lead: ['He {works with|partners with} operations and marketing leaders to {set product priorities|decide what to build}.'],
+      tech: ['He {tests prototypes with users|gets feedback from users on prototypes} and {takes products|guides products} from pilot to production.']
+    },
+    'Invoice Guard · EY': {
+      intro: ['At EY, Biswajit {led Invoice Guard|took Invoice Guard} from {problem discovery|the first review of the problem} through rollout for BioLife.',
+        'Biswajit {led the rollout of|led the work on} Invoice Guard for BioLife {while at EY|at EY}.'],
+      impact: ['{Invoice Guard|The system} {prevents over $2M in overpayments each year|prevents more than $2M in annual overpayments} by {flagging charges for repairs already under warranty|catching charges for warranty-covered repairs before payment}.'],
+      reach: ['{Monthly manual review time|Manual review time each month} {fell|dropped} from 150 hours to under five for 30+ users.'],
+      tech: ['{Claude classifies each repair|The system uses Claude to classify repairs} and {separate rules|explicit rules} determine warranty coverage, so reviewers can {trace the decision|see why a repair qualifies}.'],
+      lead: ['He {deployed|shipped} the FastAPI backend on AWS Lambda and {guided|helped guide} the TypeScript frontend work.'],
+      detail: ['{It checks|Invoice Guard checks} more than 800 work orders a month and {flags charges|alerts reviewers to charges} before payment.']
+    },
+    'WCO Coach · Takeda': {
+      intro: ['{At Takeda, Biswajit|Biswajit} {designed WCO Coach with|worked on WCO Coach with} plasma centre managers to {spot staffing gaps|identify staffing shortages} before the week begins.',
+        'WCO Coach {helps|lets} BioLife managers {spot|identify} staffing gaps before the week starts.'],
+      impact: ['{For a rollout across 240+ centres, BioLife|For a 240+ centre rollout, BioLife} {forecasts|projects} $1.74M in annual savings from fewer understaffed weeks.'],
+      reach: ['{BioLife also forecasts|BioLife projects} that the share of centres missing productivity targets {would fall|would drop} from 32% to 23% {at full rollout|across 240+ centres}.'],
+      tech: ['{The Databricks workflow|His Databricks workflow} uses a language model to draft schedules, {checks staffing against demand|compares staffing with demand} and sends plans to managers in Teams.'],
+      detail: ['{The pilot covers|The pilot reaches} 40% of US centres. {BioLife leadership validated|BioLife’s leaders validated} the forecast for a wider rollout.']
+    },
+    'Digital Donor Journey · Takeda': {
+      application: ['{Biswajit has taken|At Takeda, Biswajit took} an AI application from prototype to production. For Digital Donor Journey, he {built|developed} the data pipelines and API that let marketing teams {ask questions about donor drop-off in plain language|explore donor drop-off in their own words}.'],
+      intro: ['{At Takeda, Biswajit|Biswajit} {built|developed} a plain-language analytics API for Digital Donor Journey so marketing teams can {see|find} where donors drop out.',
+        'With Digital Donor Journey, {Biswajit gave|Biswajit’s API gives} BioLife’s marketing team a way to {explore|investigate} donor drop-off in plain language.'],
+      impact: ['{Marketing teams|The marketing teams} {run|make} about 500 self-service queries a month.'],
+      reach: ['{10+|At least ten} analysts and leads can {ask questions|explore the data} in plain language.'],
+      tech: ['{The system|The API} {checks inputs for sensitive data|screens for sensitive information}, runs generated SQL on Databricks and uses Claude to {summarise|explain} the results.'],
+      lead: ['He {secured|won} production funding by {showing a prototype to BioLife’s Head of Business Operations|demonstrating the prototype to BioLife’s Head of Business Operations}.']
+    },
+    'Data Protection · Takeda': {
+      intro: ['{At Takeda, Biswajit|Biswajit} {built|delivered} a shared service that {screens for|detects} personal and health information across 30+ internal apps.',
+        '30+ {internal apps at Takeda|Takeda applications} use Biswajit’s {shared service|data protection service} to detect personal and health information.'],
+      tech: ['He {fine-tuned, evaluated and deployed|fine-tuned, tested and deployed} Llama 3.2 3B for {this task|those checks}.'],
+      impact: ['{The model|The service} {achieved|reached} 95% detection accuracy with 70 ms p95 latency.']
+    },
+    'Enterprise AI on Databricks': {
+      intro: ['{For Invoice Guard, Biswajit|At EY, Biswajit} {built|developed} PySpark pipelines on Databricks {that use Claude to classify repairs|for repair classification with Claude}.'],
+      tech: ['He {deployed|put} the FastAPI backend on AWS Lambda and {guided|helped guide} the TypeScript frontend work.'],
+      impact: ['{Separate rules|Explicit warranty rules} {let|allow} reviewers to trace how Invoice Guard {determines|checks} warranty coverage.']
+    },
+    'Retrieval for compliance': {
+      intro: ['{At EY, Biswajit|Biswajit} designed SOP Navigator {to help compliance teams ask questions about|so compliance teams could query} operating procedures.'],
+      tech: ['{The assistant|SOP Navigator} {used|combined} AWS Bedrock and Databricks Vector Search.'],
+      impact: ['{At EY he also|He also} {built|created} evaluation datasets to measure retrieval recall, faithfulness and hallucination rates across language model applications.']
+    },
+    'Working with customers': {
+      intro: ['{At EY, Biswajit|Biswajit} worked directly with BioLife {on Invoice Guard from discovery to rollout|to take Invoice Guard from discovery through rollout}.'],
+      lead: ['{Takeda hired him directly|He joined Takeda directly} {after the engagement|once that work concluded}.']
+    },
+    'Machine learning at Iamneo': {
+      intro: ['{At Iamneo, Biswajit|Biswajit} led the launch of Neo-screener, {an AI interview and video assessment product|a product for AI interviews and video assessments}.'],
+      tech: ['He {trained the language models in PyTorch|used PyTorch to train the language models} and deployed {the FastAPI backend|its FastAPI backend} on Azure Kubernetes Service.'],
+      impact: ['{He also automated reporting|He automated recurring reports} with BigQuery and Cloud Functions, {saving|freeing up} 20 staff hours a week.']
+    },
+    'Nirnaya-Flash': {
+      intro: ['{On one laptop, Biswajit trained|On a single laptop, Biswajit trained} Nirnaya-Flash, a 421M-parameter model that {scores all possible answers in one pass|scores competing answers in a single pass}.'],
+      impact: ['{Its accuracy was|It reached} 77.1% {overall on 2,000 held-out decisions|across all 2,000 held-out decisions} and 98.6% only on the subset with at least 90% confidence.'],
+      tech: ['{The model combines|The architecture pairs} a ModernBERT-large encoder with {a decision transformer|a newly initialised decision transformer} and a shared scoring head.'],
+      detail: ['{He ran|Biswajit ran} 46 experiments in MLX on a 24 GB Apple M5 Pro, {cutting|reducing} peak memory from 12.9 to 8.3 GB.']
+    },
+    'Pragma': {
+      intro: ['{With Pragma, Biswajit built|Biswajit built Pragma as} a Python framework {for coordinating|to coordinate} agents across OpenAI, Anthropic, Gemini and Ollama.'],
+      tech: ['{It|Pragma} {keeps memory separate for each session|isolates memory by session} and runs without third-party dependencies.']
+    },
+    'Donor Escalation Agent': {
+      intro: ['{Biswajit’s Donor Escalation Agent|The Donor Escalation Agent} {checks ticket status|looks up ticket status} and cites policy text for plasma donors.'],
+      tech: ['{The agent|It} {routes|passes} urgent or uncertain cases to a person.']
+    },
+    'Agentic SDLC': {
+      intro: ['{Agentic SDLC uses eight|Biswajit’s Agentic SDLC project uses eight} GitHub Copilot agents {to coordinate|to handle} requirements, implementation, testing and code review.'],
+      tech: ['{Hooks|The project’s hooks} {block|prevent} destructive commands and log each handoff.']
+    },
+    'Conversational BI': {
+      intro: ['{Conversational BI|Biswajit’s Conversational BI project} {translates|turns} plain-language questions into SQL and corrects query errors.'],
+      tech: ['{It|The backend} streams {analysis|the analysis} from Databricks, PostgreSQL or DuckDB.']
+    },
+    'PyShield': {
+      intro: ['{PyShield|Biswajit’s PyShield tool} {checks|validates} AI-generated code offline without calling a model.'],
+      tech: ['{It checks|The tool checks} syntax trees, {runs mutation tests|uses mutation testing} and tests for sensitive data exposure.']
+    },
+    'AI Workload Benchmark': {
+      intro: ['{Biswajit built|Biswajit developed} a benchmark to {test|measure} how workstations sustain AI workloads under increasing load.'],
+      tech: ['{It|The benchmark} covers {both local inference and LoRA fine-tuning|LoRA fine-tuning and local inference}.']
+    },
+    'Professional background': {
+      intro: ['Biswajit {Mohapatro is|is} a Senior AI Engineer with {more than four years of experience building|over four years of experience building} machine learning systems.'],
+      impact: ['He {works with|partners with} operations leaders to {identify where AI can cut costs or save staff time|find ways to reduce costs or save staff time with AI}.']
+    },
+    'Career path': {
+      intro: ['Biswajit {started at|joined} Iamneo in 2022 and {moved to|went into} AI consulting at EY in 2024.'],
+      lead: ['{In October 2025, he joined Takeda|He joined Takeda in October 2025} as {Senior AI Engineer|a Senior AI Engineer}.']
+    },
+    'Certifications': {
+      intro: ['Biswajit {holds|earned} the Databricks Certified Generative AI Engineer Associate {credential|certification}.'],
+      detail: ['{His portfolio lists|He lists} AWS Certified Generative AI Developer – Professional as in progress.']
+    },
+    'Technical writing': {
+      intro: ['Biswajit {documented|wrote about} the 46 experiments {behind Nirnaya-Flash|that went into Nirnaya-Flash}.'],
+      detail: ['{His articles also cover|He has also written about} NLP, reasoning, search architecture and {risks in AI-generated code|the risks of AI-generated code}.']
+    }
+  };
+
+  // A construction is a sequence of slots with alternatives separated by |.
+  function patterns(story, keys, space) {
+    return keys.flatMap(key => story[key].map(text => ({
+      key, slots: ((space ? ' ' : '') + text).split(/[{}]/).filter(Boolean)
+    })));
+  }
+  function aspect(q) {
+    if (/funding|funded|buy in|stakeholder|priorit/.test(q)) return 'lead';
+    if (/pilot|experiments|realised|realized|actual|projected|forecast/.test(q)) return 'detail';
+    if (/productivity|time saved|how many hours|review time/.test(q)) return 'reach';
+    if (/how much|impact|savings|accuracy|latency|roi|results|outcomes|value|cost|money|benefit|saved|achieve|performance|adoption/.test(q)) return 'impact';
+    if (/technical|how (did|does|was|it)|built|technology|stack|model|architect|protect|deploy|kubernetes|aws|azure|llama|claude|databricks|sql|workflow|implementation/.test(q)) return 'tech';
+    if (/scale|how many|training|details/.test(q)) return 'detail';
+    if (/lead|customer|client|team/.test(q)) return 'lead';
+  }
+  function draft(question, results, previous, follow) {
+    const top = results[0], story = stories[top.fact.title];
+    if (!story || top.related) return;
+    const q = question.q;
+    const focus = aspect(q);
+    const used = follow ? previous.used : [];
+    const available = Object.keys(story).filter(k => k !== 'intro' && k !== 'application');
+    const keys = available.filter(k => !used.includes(k) || focus === k);
+    const sentences = [];
+    const application = question.applications && story.application;
+    if (!follow) sentences.push(patterns(story, [application ? 'application' : 'intro'], false));
+    // A focused question anchors the answer. For open-ended questions the
+    // decoder also chooses which supporting fact to include.
+    const add = options => sentences.push(patterns(story, options, !!sentences.length));
+    if (top.fact.title === 'WCO Coach · Takeda' && /realised|realized|actual|forecast|projected|pilot/.test(q)) {
+      add(['detail']);
+      add(['impact']);
+    } else if (follow) {
+      if (!keys.length) return;
+      add(keys.includes(focus) ? [focus] : keys);
+    } else if (application) {
+      add(['tech']);
+      if (!/brief|short/.test(q)) add(['impact']);
+    } else {
+      const first = keys.includes(focus) ? focus : keys[0];
+      add([first]);
+      const others = keys.filter(k => k !== first);
+      if (others.length && !/brief|one sentence|short/.test(q)) {
+        if (top.fact.title === 'WCO Coach · Takeda' && first === 'impact') add(['reach']);
+        else if (top.fact.title === 'Invoice Guard · EY' && first === 'impact') add(['reach']);
+        else add(others);
+      }
+    }
+    const draft = {
+      question: question.role ? 'Summarise this work for a recruiter interested in ' + top.fact.title : q,
+      previous: follow ? {question: previous.question, answer: previous.answer} : null,
+      evidence: top.fact.title + '. ' + top.answer, sentences
+    };
+    return {draft, used};
+  }
+  function suggest({top, used}) {
+    const options = {
+      'WCO Coach · Takeda': {tech: 'How did it work?', detail: 'How big was the pilot?'},
+      'Digital Donor Journey · Takeda': {lead: 'How did he get funding?', tech: 'How did it work?', impact: 'What was the adoption like?'},
+      'Invoice Guard · EY': {tech: 'How did it work?', impact: 'What was the business impact?'},
+      'Nirnaya-Flash': {detail: 'How many experiments did it take?', impact: 'What was its accuracy?'}
+    }[top.fact.title];
+    return options && Object.entries(options).find(([key]) => !used.includes(key))?.[1];
+  }
+  return {draft, aspect, suggest};
+})();
