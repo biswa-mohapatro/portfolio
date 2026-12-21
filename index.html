@@ -137,7 +137,7 @@
     .actions { gap: 13px; margin-top: 31px; flex-wrap: wrap; }
     .ask-action { display: inline-flex; align-items: center; position: relative; border-radius: 9px; }
     .ask-action .button { transition: border-color .2s, background-color .2s; }
-    .ask-action:is(:hover, :focus-visible) .button { border-color: var(--rust); background: #fff4ed; }
+    .ask-action:is(:hover, :focus-visible) .button { color: white; border-color: #373732; background: #373732; }
     .ask-hint {
       display: flex;
       align-items: center;
@@ -145,6 +145,7 @@
       padding-left: 10px;
       text-align: left;
       font-size: .84rem;
+      font-style: italic;
       font-weight: 500;
       letter-spacing: -.015em;
       line-height: 1.35;
@@ -385,8 +386,7 @@
     @media (hover: hover) {
       a:hover, summary:hover, .menu:hover { color: var(--rust); }
       .button:hover { color: var(--ink); border-color: var(--ink); }
-      .primary:hover { background: #373732; color: white; }
-      .primary:hover .icon { transform: translateY(2px); }
+      .actions a:hover .icon { transform: translateY(2px); }
       .project:hover { background-color: white; border-color: #adada5; }
       #contact a:hover, footer a:hover { color: #ff956d; }
     }
@@ -537,17 +537,17 @@
         <div class="intro">
           <h1>Biswajit<br> Mohapatro<span>.</span></h1>
           <p class="role">Senior AI Engineer · ICC Takeda</p>
-          <p class="lead">I build AI products that solve complex business problems in regulated industries.</p>
+          <p class="lead">I build AI products for people who have to stand behind every decision.</p>
           <div class="actions">
-            <a class="button primary" href="#projects">View projects <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+            <a class="button" href="#projects">View projects <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
             <button class="ask-action open-explorer" data-open="ask" type="button" aria-haspopup="dialog" aria-labelledby="ask-label" aria-describedby="ask-hint" hidden>
-              <span class="button" id="ask-label"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Ask Biswajit</span>
+              <span class="button primary" id="ask-label"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Ask Biswajit</span>
               <span class="ask-hint" id="ask-hint">
                 <svg viewBox="0 0 44 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path pathLength="1" d="M42 22Q21 28 3 8"/>
-                  <path pathLength="1" d="M4 18 3 8l10 1"/>
+                  <path pathLength="1" d="M42 19C29 29 16 26 20 15C24 5 36 19 22 20C14 21 7 14 3 7"/>
+                  <path pathLength="1" d="M4 16L3 7L12 9"/>
                 </svg>
-                <span>Get to know me with AI</span>
+                <span>Chat with my portfolio</span>
               </span>
             </button>
             <noscript><a class="button" href="#contact">Get in touch</a></noscript>
