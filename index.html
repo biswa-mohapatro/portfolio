@@ -132,9 +132,42 @@
       letter-spacing: -.04em;
     }
     .role::before { content: ''; height: 2px; width: 36px; background: var(--accent); }
-    .lead { max-width: 27em; margin-top: 17px; font-size: clamp(1rem, 1.31vw, 1.16rem); letter-spacing: -.016em; }
+    .lead { max-width: 27em; text-wrap: balance; margin-top: 17px; font-size: clamp(1rem, 1.31vw, 1.16rem); letter-spacing: -.016em; }
     .actions, .meta, .social, .location { display: flex; align-items: center; }
     .actions { gap: 13px; margin-top: 31px; flex-wrap: wrap; }
+    .ask-action { display: inline-flex; align-items: center; position: relative; border-radius: 9px; }
+    .ask-action .button { transition: border-color .2s, background-color .2s; }
+    .ask-action:is(:hover, :focus-visible) .button { border-color: var(--rust); background: #fff4ed; }
+    .ask-hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 10px;
+      text-align: left;
+      font-size: .84rem;
+      font-weight: 500;
+      letter-spacing: -.015em;
+      line-height: 1.35;
+      color: var(--rust);
+    }
+    .ask-hint span { max-width: 8em; text-wrap: balance; }
+    .ask-hint svg { width: 44px; height: 30px; color: var(--accent); flex: none; }
+    .ask-hint path { stroke-dasharray: 1; animation: sketch .55s ease-out .6s backwards; }
+    .ask-hint path + path { animation-duration: .18s; animation-delay: 1.09s; }
+    @media (max-width: 1240px) {
+      .actions { align-items: flex-start; }
+      .ask-action { padding-bottom: 36px; }
+      .ask-hint {
+        position: absolute;
+        right: 12%;
+        top: calc(100% - 36px);
+        flex-direction: row-reverse;
+        align-items: flex-end;
+        padding: 0;
+      }
+      .ask-hint span { max-width: none; white-space: nowrap; }
+      .ask-hint svg { width: 34px; transform: translateY(5px) rotate(108deg); }
+    }
     .meta { flex-wrap: wrap; margin-top: 25px; color: var(--body); gap: 20px; }
     .location { gap: 7px; font-size: .875rem; }
     .social { gap: 2px; }
@@ -504,10 +537,19 @@
         <div class="intro">
           <h1>Biswajit<br> Mohapatro<span>.</span></h1>
           <p class="role">Senior AI Engineer · ICC Takeda</p>
-          <p class="lead">I build AI systems that help pharma teams prevent overpayments, plan staffing and protect sensitive data.</p>
+          <p class="lead">I build AI products that solve complex business problems in regulated industries.</p>
           <div class="actions">
             <a class="button primary" href="#projects">View projects <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
-            <button class="button open-explorer" data-open="ask" type="button" aria-haspopup="dialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Ask Biswajit</button>
+            <button class="ask-action open-explorer" data-open="ask" type="button" aria-haspopup="dialog" aria-labelledby="ask-label" aria-describedby="ask-hint" hidden>
+              <span class="button" id="ask-label"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Ask Biswajit</span>
+              <span class="ask-hint" id="ask-hint">
+                <svg viewBox="0 0 44 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path pathLength="1" d="M42 22Q21 28 3 8"/>
+                  <path pathLength="1" d="M4 18 3 8l10 1"/>
+                </svg>
+                <span>Get to know me with AI</span>
+              </span>
+            </button>
             <noscript><a class="button" href="#contact">Get in touch</a></noscript>
           </div>
           <div class="meta">
