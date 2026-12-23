@@ -1,9 +1,7 @@
 // Run with node --test tests/recent-work.cjs. No browser or model download needed.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-global.window = {};
-global.document = {querySelectorAll: () => []};
-for (const file of ['evidence', 'search', 'conversation']) require('../assistant/' + file + '.js');
+require('./load.cjs')();
 const {plan, search, passages} = window.portfolioSearch;
 const biased = [passages.map(text => text.startsWith('Invoice Guard') ? 1 : 0)];
 for (const text of ['what are his recent achivements?', 'What are his recent achievements?',

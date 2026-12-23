@@ -1,7 +1,7 @@
 // GitHub Pages project scope. Bump the shell revision when shipping asset changes.
-const shell = 'bm-portfolio-shell-14';
+const shell = 'bm-portfolio-shell-22';
 const assets = ['index.html', 'assistant/inter.woff2', 'assistant/style.css',
-  'assistant/evidence.js', 'assistant/search.js', 'assistant/ui.js',
+  'assistant/projects.js', 'assistant/evidence.js', 'assistant/search.js', 'assistant/flow.js', 'assistant/ui.js',
   'assistant/engine.js', 'assistant/generate.js', 'assistant/conversation.js', 'assistant/model/tokenizers.mjs', 'assistant/model/ort.mjs', 'Biswajit Mohapatra - AI Engineer AI FDE.pdf'];
 const absolute = path => new URL(path, self.registration.scope).href;
 const paths = new Set(assets.map(absolute));

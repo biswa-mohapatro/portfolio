@@ -1,7 +1,7 @@
-// Questions and role excerpts stay in memory. Only model assets go into Cache Storage.
+// Questions and role excerpts stay in memory. Only public assets and the public index are cached.
 import * as ort from './model/ort.mjs';
 
-import {initDecoder, generate} from './generate.js';
+import {initDecoder, generate} from './generate.js?v=18';
 
 const files = {
   first: 'smol-aa', second: 'smol-ab', config: 'chat-tokenizer_config.json', tokens: 'chat-tokenizer.json', wasm: 'runtime.wasm', model: 'model.onnx', vocabulary: 'vocab.txt' };
@@ -67,18 +67,79 @@ function tokenize(text) {
   return [...ids.slice(0, 127), 102];
 }
 
-async function embed(text) {
-  const ids = tokenize(text);
-  const tensor = values => new ort.Tensor('int64', BigInt64Array.from(values, BigInt), [1, ids.length]);
-  const feeds = {input_ids: tensor(ids), attention_mask: tensor(ids.map(() => 1)), token_type_ids: tensor(ids.map(() => 0))};
-  const output = await session.run(feeds);
-  const hidden = output.last_hidden_state;
-  const pooled = new Float32Array(hidden.dims[2]);
-  const data = hidden.data;
-  for (let i = 0; i < data.length; i++) pooled[i % pooled.length] += data[i];
-  const norm = Math.hypot(...pooled) || 1;
-  for (const t of [...Object.values(feeds), ...Object.values(output)]) t.dispose();
-  return pooled.map(value => value / norm);
+// Group similar lengths to keep padding small. Attention and mean pooling
+// both exclude padding. Restore original order for the search index.
+async function embedBatch(rows) {
+  const width = Math.max(...rows.map(ids => ids.length));
+  const shape = [rows.length, width];
+  const tensor = data => new ort.Tensor('int64', data, shape);
+  const ids = new BigInt64Array(width * rows.length);
+  const mask = new BigInt64Array(ids.length);
+  rows.forEach((row,i) => {
+    ids.set(row.map(BigInt), i*width);
+    mask.fill(1n,i*width,i*width + row.length);
+  });
+  const feeds = {input_ids:tensor(ids),attention_mask:tensor(mask),token_type_ids:tensor(new BigInt64Array(ids.length))};
+  let output;
+  try {
+    output = await session.run(feeds);
+    const {data,dims} = output.last_hidden_state;
+    if (dims[0] !== rows.length || dims[1] !== width) throw Error('Unexpected embedding shape');
+    return rows.map((row,i) => {
+      const pooled = new Float32Array(dims[2]);
+      const offset = i * width * pooled.length;
+      for (let j = 0; j < row.length * pooled.length; j++) pooled[j % pooled.length] += data[offset+j];
+      const norm = Math.hypot(...pooled) || 1;
+      return pooled.map(value => value / norm);
+    });
+  } finally {
+    for (const t of [...Object.values(feeds), ...Object.values(output || {})]) t.dispose();
+  }
+}
+
+let batchSize = 6;
+async function encodeAll(texts, active = () => true) {
+  const sorted = texts.map((text,i) => ({i,ids:tokenize(text)})).sort((a,b) => a.ids.length-b.ids.length);
+  const rows = new Array(texts.length);
+  for (let start = 0; start < sorted.length;) {
+    if (!active()) return;
+    const group = sorted.slice(start, start + batchSize);
+    try {
+      const values = await embedBatch(group.map(item => item.ids));
+      group.forEach(({i},j) => rows[i] = values[j]);
+      start += group.length;
+    } catch (error) {
+      // Some devices can only allocate a single sequence at a time.
+      if (group.length === 1) throw error;
+      batchSize = 1;
+    }
+  }
+  return rows;
+}
+
+// Cache only the public corpus. Require exact content, order, encoder
+// revision and provider before reusing it. Queries never enter this cache.
+async function indexPassages(passages) {
+  let cache;
+  const key = new URL('./public-index',import.meta.url).href;
+  const source = JSON.stringify([cacheName,backend,passages]);
+  try {
+    cache = await caches.open('bm-portfolio-passages-1');
+    const response = await cache.match(key);
+    if (response) {
+      const record = await response.json();
+      if (record.source === source && record.rows.length === passages.length &&
+          record.rows.every(row => row.length === 384 && row.every(Number.isFinite))) {
+        return record.rows.map(row => new Float32Array(row));
+      }
+    }
+  } catch { /* An unavailable cache must never block local inference. */ }
+  const rows = await encodeAll(passages);
+  if (cache) {
+    const data = JSON.stringify({source, rows:rows.map(row => [...row])});
+    await cache.put(key,new Response(data)).catch(() => {});
+  }
+  return rows;
 }
 
 async function setup(passages) {
@@ -91,7 +152,7 @@ async function setup(passages) {
   for (const provider of providers) {
     try {
       session = await ort.InferenceSession.create(model, {executionProviders: [provider], logSeverityLevel: 3});
-      await embed('portfolio');
+      await embedBatch([tokenize('portfolio')]);
       backend = provider === 'webgpu' ? 'WebGPU' : 'WebAssembly';
       break;
     } catch (error) {
@@ -100,35 +161,34 @@ async function setup(passages) {
     }
   }
   await initDecoder(chat, config, tokens);
-  vectors = [];
-  for (const text of passages) vectors.push(await embed(text));
+  vectors = await indexPassages(passages);
   self.postMessage({backend, cached});
 }
 
-let epoch = 0;
+const jobs = new Set();
 let queue = Promise.resolve();
 self.onmessage = ({data}) => {
-  if (data.clear) { epoch++; return; }
-  const turn = epoch;
+  if (data.clear) { jobs.clear(); return; }
+  if (data.cancel) { jobs.delete(data.cancel); return; }
+  if (data.id) jobs.add(data.id);
+  const active = () => jobs.has(data.id);
   queue = queue.then(async () => {
     if (data.passages) return setup(data.passages);
-    if (turn !== epoch) return;
+    if (!active()) return;
     if (data.draft) {
-      const answer = await generate(data.draft, () => turn !== epoch, partial => {
-        self.postMessage({id: data.id, partial});
+      const answer = await generate(data.draft, () => !active(), partial => {
+        if (active()) self.postMessage({id: data.id, partial});
       });
-      if (turn === epoch) self.postMessage({id: data.id, answer});
+      if (active()) self.postMessage({id: data.id, answer});
       return;
     }
-    const scores = [];
-    for (const query of data.queries) {
-      if (turn !== epoch) return;
-      const vector = await embed(query);
-      scores.push(vectors.map(row => row.reduce((sum, v, i) => sum + vector[i] * v, 0)));
-    }
+    const queries = await encodeAll(data.queries, active);
+    if (!active()) return;
+    const scores = queries.map(vector => vectors.map(row =>
+      row.reduce((sum, v, i) => sum + vector[i] * v, 0)));
     self.postMessage({id: data.id, scores});
   }).catch(error => {
     console.error('Local inference unavailable', error.name, error.message);
     self.postMessage({failed: true});
-  });
+  }).finally(() => jobs.delete(data.id));
 };

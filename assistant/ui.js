@@ -11,7 +11,8 @@
   const status = get('.engine-status');
   const toggle = get('.model-toggle');
   const options = get('#model-options');
-  const {plan, search, passages} = window.portfolioSearch;
+  const {passages} = window.portfolioSearch;
+  const flows = new Map();
   const site = ['https:', 'http:'].includes(location.protocol);
   const sources = {
     takeda: 'Takeda', invoice: 'Ernst & Young', iamneo: 'Iamneo',
@@ -28,7 +29,7 @@
     body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - 14;
   }
 
-  // First opening either tool starts AI. The worker processes queued questions after setup.
+  // Opening either tool starts AI. Queue requests locally until setup completes.
   let attempted = false, previous, engine, ready = false, nextId = 0;
   const requests = new Map();
   const intro = get('.ask-intro p');
@@ -60,14 +61,15 @@
       toggle.setAttribute('aria-expanded', 'false');
       toggle.textContent = 'Cancel';
       status.textContent = 'Loading AI · 191 MB';
-      engine = new Worker('./assistant/engine.js', {type: 'module'});
+      engine = new Worker('./assistant/engine.js?v=18', {type: 'module'});
       engine.onerror = () => fail();
       engine.onmessage = ({data}) => {
         if (data.failed) return fail();
         if (data.backend) {
           clearTimeout(stalled);
           ready = true;
-          for (const request of requests.values()) request.startTimeout();
+          for (const el of dialog.querySelectorAll('.flow-loading')) el.hidden = true;
+          for (const request of requests.values()) request.start();
           intro.textContent = 'Ask about Biswajit’s work, then follow up on a project, a decision or a result. Each example links to its source.';
           status.textContent = data.cached ? 'AI ready · SmolLM2' : 'AI ready · This session only';
           toggle.textContent = 'Model info';
@@ -79,25 +81,41 @@
           const request = requests.get(data.id);
           if (data.partial !== undefined) return request?.onPartial?.(data.partial);
           request?.finish(data.answer || data.scores);
-          requests.delete(data.id);
         }
       };
       engine.postMessage({passages});
     } catch { fail(); }
   }
-  function infer(input, onPartial) {
-    if (!engine || input.queries?.length === 0) return Promise.resolve(null);
+  function infer(input, signal, onPartial) {
+    if (!engine || signal.aborted) return Promise.resolve(null);
     return new Promise(resolve => {
       const id = ++nextId;
-      let timeout;
+      let timeout, running = false;
+      const cancel = () => {
+        if (running) engine?.postMessage({cancel:id});
+        request.finish(null);
+      };
       const request = {
         onPartial,
-        startTimeout() { timeout = setTimeout(() => fail(), 45000); },
-        finish(value) { clearTimeout(timeout); resolve(value); }
+        start() {
+          clearTimeout(timeout);
+          running = true;
+          timeout = setTimeout(cancel, 12000);
+          engine.postMessage({id, ...input});
+        },
+        finish(value) {
+          clearTimeout(timeout);
+          signal.removeEventListener('abort',cancel);
+          requests.delete(id);
+          resolve(value);
+        }
       };
-      requests.set(id, request);
-      if (ready) request.startTimeout();
-      engine.postMessage({id, ...input});
+      requests.set(id,request);
+      signal.addEventListener('abort',cancel,{once:true});
+      // Slow first downloads keep running in the background. The visitor
+      // still gets linked evidence if setup takes too long for this turn.
+      if (ready) request.start();
+      else timeout = setTimeout(cancel, 10000);
     });
   }
   toggle.onclick = () => {
@@ -119,6 +137,7 @@
     options.hidden = true;
     toggle.setAttribute('aria-expanded', 'false');
     body.scrollTop = isRole ? 0 : body.scrollHeight;
+    if (isRole && matches.firstElementChild) reveal(matches);
   }
   for (const btn of document.querySelectorAll('.open-explorer')) {
     btn.hidden = false;
@@ -134,6 +153,8 @@
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => {
     previous = null;
+    for (const controller of flows.values()) controller.abort();
+    flows.clear();
     engine?.postMessage({clear: true});
     log.replaceChildren();
     matches.replaceChildren();
@@ -144,9 +165,9 @@
     for (const button of dialog.querySelectorAll('button[type="submit"]')) button.disabled = false;
   });
 
-  function example({fact, answer, topics, related, label}, isRole) {
+  function example({fact, answer, related, label, unknown}, isRole) {
     const item = node('div', '', 'example');
-    const title = (related ? 'Related work · ' : '') + fact.title;
+    const title = (related && !isRole ? 'Related work · ' : '') + fact.title;
     const skill = fact.source.startsWith('skills-');
     const link = node('a', 'View ' + (sources[fact.source] || (skill ? 'listed skills' : fact.title)));
     link.href = '#' + fact.source;
@@ -158,12 +179,13 @@
       if (detail) detail.open = true;
       target.tabIndex = -1;
       target.focus({preventScroll: true});
-      target.scrollIntoView({block: 'start'});
+      const anchor = fact.anchor || target.querySelector('[data-fact="' + fact.key + '.intro"]')?.closest('li');
+      (anchor || target).scrollIntoView({block: 'start'});
     };
-    // Only display topic labels that come from the portfolio.
-    const tags = topics.filter(t => fact.answer.toLowerCase().includes(t) && t.split(' ').length <= 3 && !/^(who|where|work now|has|how|own|what|manage|leads|leading|trained|client$|customer$)/.test(t));
-    if (isRole && (label || tags.length)) item.append(node('div', label || tags.slice(0, 3).join(' · '), 'topics'));
-    item.append(node('h3', title), node('p', answer), link);
+    if (isRole && label && label !== title) item.append(node('div', label, 'topics'));
+    item.append(node('h3', title), node('p', answer));
+    if (unknown) item.append(node('p', unknown, 'note'));
+    item.append(link);
     return item;
   }
 
@@ -178,6 +200,11 @@
 
   function heading(reply, question, results) {
     reply.replaceChildren();
+    if (question.stop) {
+      reply.append(node('p', question.note || 'I can only share details published in the portfolio.'));
+      contact(reply);
+      return;
+    }
     if (!results.length) {
       reply.append(node('p', question.role ?
         'This portfolio covers selected projects. Try a responsibility such as leading a team or protecting data.' :
@@ -189,8 +216,11 @@
       const edit = node('button', 'Edit role', 'edit-role');
       edit.type = 'button';
       edit.onclick = () => { body.scrollTop = 0; get('#description').focus(); };
-      reply.append(edit, node('h3', 'Relevant experience'),
-        node('p', 'Here’s how Biswajit has handled responsibilities from this role.', 'note'));
+      reply.append(edit, node('h3', results[0].related ? 'Related work' : 'Experience by responsibility'),
+        node('p', results[0].related ? 'These examples cover adjacent model training work. Confirm the specific training environment with Biswajit.' :
+          'Each example links to published work. Please confirm any required tenure, qualifications or work arrangements directly.', 'note'));
+    } else if (/\b(fde|forward deployed)\b/.test(question.q)) {
+      reply.append(node('p', 'Forward Deployed Engineers (FDEs) work with customers to define a problem and deliver a working system.', 'note'));
     } else if (question.hiring) {
       reply.append(node('p', 'I can show relevant projects and their results. The hiring decision is yours.', 'note'));
     } else if (question.overview) {
@@ -240,11 +270,11 @@
     };
   }
 
-  function metrics(answers) {
+  function metrics(answers, elapsed) {
     const total = key => answers.reduce((n, answer) => n + answer[key], 0);
     const trace = node('div', 'SmolLM2 · ' + total('tokens') + ' tokens · ' +
-      (total('ms') / 1000).toFixed(1) + ' s', 'trace metrics');
-    trace.title = 'Total on-device generation time across ' + total('choices') + ' model decisions';
+      ((elapsed ?? total('ms')) / 1000).toFixed(1) + ' s', 'trace metrics');
+    trace.title = 'On-device generation took ' + (total('ms') / 1000).toFixed(1) + ' s across ' + total('choices') + ' model decisions';
     return trace;
   }
 
@@ -259,8 +289,9 @@
       log.querySelector('.suggestion')?.remove();
       const turn = node('div', '', 'turn');
       const copy = example({...result, answer: answer.text}, false);
-      copy.classList.add('generated');
-      turn.append(node('div', 'From Role Explorer', 'trace'), copy, metrics([answer]));
+      if (answer.tokens) copy.classList.add('generated');
+      turn.append(node('div', 'From Role Explorer', 'trace'), copy);
+      if (answer.tokens) turn.append(metrics([answer]));
       get('.ask-intro').hidden = true;
       log.append(turn);
       previous = {top: result, question: result.fact.title, answer: answer.text, used: answer.used};
@@ -270,13 +301,19 @@
     main.append(discuss);
   }
 
-  function render(reply, question, results, answers) {
-    const card = result => example(result, question.role);
+  function render(reply, question, results, answers, elapsed) {
+    const card = result => {
+      const item = example(result, question.role);
+      if (question.role) finishExample(item, result, {
+        text:result.answer, used:result.spec.claims.map(c => c.id)
+      }, true);
+      return item;
+    };
     if (!answers.length) heading(reply, question, results);
     if (!results.length) return;
-    const limit = question.role ? (answers.length || 5) :
+    const limit = question.role ? 3 :
       (question.follow || (answers.length && results[1]?.related)) ? 1 : 2;
-    if (!answers.length) reply.append(node('div', 'Portfolio excerpts', 'trace'));
+    if (!answers.length || (question.role && answers.length < Math.min(3,results.length))) reply.append(node('div', 'Portfolio excerpts', 'trace'));
     results.slice(answers.length, limit).forEach(result => reply.append(card(result)));
     if (results.length > limit) {
       const more = node('button', 'More examples', 'button more');
@@ -290,8 +327,107 @@
       };
       reply.append(more);
     }
-    if (question.role || question.hiring || results[0].related) contact(reply);
-    if (answers.length) reply.append(metrics(answers));
+    if (!question.role && question.note) reply.append(node('p', question.note, 'note'));
+    if (!question.role) {
+      const attach = (selector, title) => {
+        const original = document.querySelector(selector);
+        if (!original) return;
+        const a = node('a', title, 'jump');
+        a.href = original.href;
+        if (original.hasAttribute('download')) a.download = original.download;
+        else if (original.target) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+        const p = node('p');
+        p.append(a);
+        reply.append(p);
+      };
+      if (/\b(cv|resume)\b/.test(question.q)) attach('.resume','Download résumé (PDF)');
+      if (results[0].fact.key === 'contact') attach('#contact .email','Email Biswajit');
+      const project = results[0].fact;
+      if (project.claims && /code|repo|write up|demo|github/.test(question.q)) {
+        const root = '#' + CSS.escape(project.source);
+        attach(root + ' a[href*="github.com/"]','View ' + project.name + ' code');
+        attach(root + ' a[href*="github.io/"]','Read the training notes');
+      }
+    }
+    if (question.role || question.note || question.hiring || results[0].related) contact(reply);
+    if (answers.length) reply.append(metrics(answers,elapsed));
+  }
+
+  // This disclosure follows real workflow events. Even if two phases finish
+  // in one frame, their inputs and sources remain available after the answer.
+  function progress(turn, isRole) {
+    const details = node('details', '', 'flow');
+    const summary = node('summary');
+    const explanation = node('dl');
+    const labels = isRole ? ['Requirements','Experience','Summary'] : ['Intent','Evidence','Answer'];
+    const steps = labels.map(label => {
+      const step = node('span', label, 'flow-step');
+      const value = node('dd', 'Pending');
+      const name = node('dt', label);
+      explanation.append(name,value);
+      summary.append(step);
+      return {step, name, value};
+    });
+    const loading = node('p', 'Preparing AI on this device. Your request is queued.', 'flow-loading');
+    const announce = node('span', '', 'flow-status');
+    announce.setAttribute('role','status');
+    details.append(summary,explanation);
+    turn.append(details,loading,announce);
+    return ({phase, focus, question, results, answers, method, limit}) => {
+      const current = ['interpret','retrieve','compose','done'].indexOf(phase);
+      const done = phase === 'done';
+      details.dataset.phase = phase;
+      loading.hidden = done || ready || !engine || question?.stop;
+      const writing = isRole ? 'Writing example ' + (answers.length+1) + ' of ' + limit : 'Writing the answer';
+      const excerpt = done && results.length && !answers.length;
+      const handoff = done && !results.length;
+      const mixed = done && answers.length && answers.length < limit;
+      const claimCount = answers.reduce((total,part) => total + part.used.length,0);
+      const captions = [...labels];
+      if (excerpt) captions[2] = 'Excerpts';
+      if (handoff) captions[2] = 'Handoff';
+      if (isRole && phase === 'compose') captions[2] = 'Writing ' + (answers.length+1) + '/' + limit;
+      const activity = [
+        isRole ? 'Reading requirements' : 'Identifying the question',
+        isRole ? 'Matching experience' : 'Looking up portfolio evidence',
+        writing,
+        handoff ? 'Contact details available' : excerpt ? 'Portfolio excerpts ready' : 'Answer ready'
+      ][current];
+      const names = [];
+      for (const [i,{step,name}] of steps.entries()) {
+        const skipped = i === 1 && question?.stop;
+        const status = skipped ? 'skipped' : i === current ? 'active' : i < current ? 'complete' : 'pending';
+        step.dataset.state = status;
+        step.textContent = captions[i];
+        name.textContent = i === 2 && done ? captions[i] : labels[i];
+        names.push(captions[i] + ' ' + status);
+      }
+      summary.setAttribute('aria-label', names.join(', ') + '. Show or hide details');
+      summary.title = isRole ? 'How the comparison was prepared' : 'How this answer was prepared';
+      announce.textContent = activity;
+      steps[0].value.textContent = focus || activity;
+      const evidence = steps[1].value;
+      if (question?.stop) evidence.textContent = 'Portfolio search was skipped.';
+      else if (current === 1) evidence.textContent = activity;
+      else if (method) {
+        const source = {context:'Previous example',semantic:'MiniLM and keyword search',keywords:'Local keyword search'}[method];
+        evidence.textContent = results.length ? source : source + ' found no relevant source.';
+        for (const row of results.slice(0,isRole ? 3 : 2)) {
+          const label = isRole && row.label !== row.fact.title ? row.label + ' → ' : '';
+          const tags = [...new Set(row.spec.claims.map(c => c.status).filter(Boolean))];
+          const suffix = tags.length ? ' (' + tags.join(', ') + ')' : '';
+          evidence.append(node('span',label + row.fact.title + suffix));
+        }
+      }
+      if (phase === 'compose') steps[2].value.textContent = writing + ' with SmolLM2…';
+      if (done) {
+        steps[2].value.textContent = handoff ? 'A direct contact link is provided for confirmation.' :
+          excerpt ? 'Showing the published evidence directly. No text was generated.' :
+          mixed ? 'SmolLM2 wrote part of this comparison. The remaining examples are portfolio excerpts.' :
+          'SmolLM2 used ' + claimCount + (claimCount === 1 ? ' published fact.' : ' published facts.') +
+          ' The app checked the final wording against the source text and approved variations.';
+      }
+    };
   }
 
   async function submit(form) {
@@ -300,65 +436,69 @@
     const text = field.value.trim();
     const button = form.querySelector('button[type="submit"]');
     if (!text || button.disabled) return field.focus();
-    if (!isRole) log.querySelector('.suggestion')?.remove();
-    const question = plan(text, isRole);
-    const last = previous;
-    const contextual = !isRole && last && !question.stop && !question.hiring && !question.overview &&
-      /^(?:and |so |what about |how about )?(?:tell me more|go on|more|show more|what else|explain|what was|what were|what did|what is|how |which |why |were |was |did |can you |any |the |what about |what happened|what results|what impact|what value|what benefit|what outcome|what difference|what business|tech stack|results|impact|value|details)/.test(question.q);
+    const start = performance.now();
+    const controller = new AbortController();
+    flows.set(form,controller);
+    const {signal} = controller;
     const turn = node('div', '', 'turn');
-    const reply = node('div', 'Finding examples…', 'reply');
+    const reply = node('div', '', 'reply');
     reply.setAttribute('aria-busy', 'true');
     if (isRole) {
       matches.replaceChildren(turn);
     } else {
+      log.querySelector('.suggestion')?.remove();
       get('.ask-intro').hidden = true;
       turn.append(node('p', text, 'question'));
       log.append(turn);
       field.value = '';
     }
+    const update = progress(turn,isRole);
     turn.append(reply);
     button.disabled = true;
     if (matchMedia('(max-width: 600px)').matches) field.blur();
     if (!turn.closest('[hidden]')) reveal(turn);
-    if (engine && !ready && !question.stop) {
-      reply.textContent = 'Preparing AI on this device. Your answer will appear here automatically.';
-    }
-    const scores = await infer({queries: question.queries});
-    if (!turn.isConnected || !dialog.open) return;
-    let results = search(question, scores || []);
-    // Resolve references to the current project. A named new topic, privacy
-    // request or hiring question always takes precedence over chat history.
-    const named = results.some(r => r.topics.some(t => !/^(?:impact|business impact|business outcomes|financial impact|results|outcomes|savings|productivity|technology|stack|technical|team size|cost|costs|roi|pilot|accuracy|scale|latency|deployment|architecture|performance|model|hours|money|funding|experiments|adoption|forecast|time savings|saved|business value|leadership)$/.test(t)));
-    const reference = /\b(it|that|there|those|this|its|these|that project|the project|the result|the outcome|the impact|the stack|the team)\b/.test(question.q);
-    const follow = contextual && !question.scope && !question.applications && (!named || (reference && results[0]?.fact === last.top.fact)) && (reference || /^(?:tell me more|go on|more|show more|what else|any more|what results|what impact|how much|how many|tech stack|and the|results|impact|details)/.test(question.q) || window.portfolioChat.aspect(question.q));
-    if (follow) {
-      results = [last.top];
-      question.follow = true;
-    }
-    const answers = [];
-    let used = [];
-    if (ready && results.length && !question.stop) {
-      heading(reply, question, results);
-      for (const result of results.slice(0, isRole ? 3 : 1)) {
-        if (answers.length && result.related) break;
-        const spec = window.portfolioChat.draft(question, [result], last, follow);
-        if (!spec) break;
-        const stream = startReply(reply, question, {...result, label: spec.label});
-        if (!answers.length && !turn.closest('[hidden]')) reveal(turn);
-        const part = await infer({draft: spec.draft}, stream.update);
-        if (part) await stream.complete(part.text);
-        if (!turn.isConnected || !dialog.open) return;
-        if (!part) { stream.main.remove(); break; }
-        finishExample(stream.main, result, part, isRole);
-        answers.push(part);
-        if (!isRole) used = [...spec.used, ...part.used];
+
+    const paints = [];
+    let writingStarted;
+    const outcome = await window.portfolioFlow.run({
+      text, role:isRole, last:previous, signal,
+      embed:queries => infer({queries},signal),
+      canWrite(count) {
+        if (!count) writingStarted = performance.now();
+        // If generation is slow, fill the remaining cards with their linked
+        // excerpts. Never trade away facts in order to fit the time budget.
+        return !!engine && performance.now() - writingStarted < 5000;
+      },
+      update(state) {
+        if (state.phase === 'compose' && !state.answers.length) heading(reply,state.question,state.results);
+        update(state);
+      },
+      async generate(result, question, index) {
+        const stream = startReply(reply,question,result);
+        if (!index && !turn.closest('[hidden]')) reveal(turn);
+        const part = await infer({draft:result.spec.draft},signal,stream.update);
+        if (!window.portfolioFlow.grounded(result.spec,part) || signal.aborted) {
+          stream.main.remove();
+          return null;
+        }
+        // The worker can already start the next example as this one paints.
+        paints.push(stream.complete(part.text).then(() => {
+          if (!signal.aborted) finishExample(stream.main,result,part,isRole);
+        }));
+        return part;
       }
-    }
-    render(reply, question, results, answers);
+    });
+    if (!outcome) return;
+    await Promise.all(paints);
+    if (signal.aborted || !turn.isConnected || !dialog.open) return;
+    const {question,results,answers} = outcome;
+    render(reply,question,results,answers,performance.now()-start);
     const answer = answers[0];
     if (!isRole) {
+      const spec = results[0]?.spec;
       previous = results.length && !question.hiring && !results[0].related ?
-        {question: text, top: results[0], answer: answer?.text || results[0].answer, used} : null;
+        {question:text, top:results[0], answer:answer?.text || results[0].answer,
+          used:[...new Set([...spec.used,...spec.claims.map(c => c.id)])]} : null;
     }
     if (!isRole && answer && previous) {
       const next = window.portfolioChat.suggest(previous);
@@ -373,6 +513,7 @@
         reply.querySelector('.generated').append(suggest);
       }
     }
+    flows.delete(form);
     reply.setAttribute('aria-busy', 'false');
     button.disabled = false;
     if (!answer && !turn.closest('[hidden]')) reveal(turn);
@@ -381,6 +522,8 @@
     form.onsubmit = event => { event.preventDefault(); submit(form); };
   }
   get('#description').oninput = () => {
+    flows.get(role)?.abort();
+    flows.delete(role);
     matches.replaceChildren();
     role.querySelector('[type=submit]').disabled = false;
   };

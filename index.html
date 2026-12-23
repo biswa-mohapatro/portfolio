@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf9f6">
   <title>Biswajit Mohapatro — Senior AI Engineer</title>
-  <meta name="description" content="Biswajit Mohapatro, Senior AI Engineer in Bengaluru. Explore production AI systems for regulated pharma, open-source tools, and writing on language models and evaluation.">
+  <meta name="description" content="Biswajit Mohapatro, Senior AI Engineer in Bengaluru. Explore forward-deployed AI engineering, production GenAI products, model evaluation and open-source tools.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c1c1a'/%3E%3Ctext x='4' y='24' font-size='22' font-weight='bold' font-family='Arial' fill='white'%3EB%3C/text%3E%3Ccircle cx='24' cy='21' r='3' fill='%23ff5726'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./assistant/style.css?v=8">
+  <link rel="stylesheet" href="./assistant/style.css?v=18">
   <style>
     @font-face {
       font-family: Inter;
@@ -188,6 +188,7 @@
     h3 { font-weight: 600; font-size: 1.35rem; letter-spacing: -.035em; }
     .split, .job { display: grid; grid-template-columns: 31% 1fr; gap: 5%; }
     .bio { font-size: clamp(1.125rem, 1.55vw, 1.4rem); line-height: 1.6; letter-spacing: -.026em; }
+    .story-link { color: var(--rust); text-decoration: underline; text-underline-offset: .15em; }
     .bio p + p { margin-top: 1em; }
     .heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 42px; }
     .jump, .links a, summary {
@@ -201,7 +202,7 @@
     .job { padding: 38px 0; border-bottom: 1px solid var(--line); }
     .job:last-child { border: none; padding-bottom: 0; }
     .job:first-of-type { margin-top: 10px; }
-    .date, .eyebrow, .source { font: .8rem/1.55 var(--mono); color: var(--muted); }
+    .date, .eyebrow { font: .8rem/1.55 var(--mono); color: var(--muted); }
     .company h3 { margin: 0 0 8px; }
     .company p { font-size: .93rem; margin-top: 5px; }
     .position { font-size: 1.2rem; margin-bottom: 12px; font-weight: 550; }
@@ -211,7 +212,7 @@
     details[open] > summary::before { content: '−'; }
     .job summary, .feature summary { margin-top: 9px; }
     .points { padding-left: 1.1rem; font-size: .96rem; max-width: 80ch; }
-    .points li { padding-left: 6px; margin-top: .8rem; }
+    .points li { scroll-margin-top: calc(var(--header) + 24px); padding-left: 6px; margin-top: .8rem; }
     .points li::marker { color: var(--rust); }
     .projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
     .feature, .project {
@@ -233,17 +234,31 @@
     .project a .icon { position: absolute; right: 24px; top: 26px; width: 20px; height: 20px; color: var(--muted); }
     .project p { font-size: .94rem; line-height: 1.6; margin-bottom: 25px; }
     .tags { font: .76rem/1.7 var(--mono); color: var(--muted); margin-top: auto; }
-    .article { display: grid; grid-template-columns: 16% 1fr auto; gap: 3%; align-items: baseline; border-top: 1px solid var(--line); padding-block: 25px; }
-    .article h3 { line-height: 1.35; font-size: clamp(1.13rem, 1.5vw, 1.36rem); }
-    .article p { font-size: .94rem; margin-top: 6px; }
-    .article:last-child { padding-bottom: 0; }
-    .article .icon { align-self: center; }
+    .model-card { display: block; }
+    .model-card .eyebrow { display: flex; align-items: center; gap: 8px; color: var(--body); text-transform: none; letter-spacing: 0; font-size: .84rem; }
+    .model-card .eyebrow span { font-size: 1.3rem; }
+    .model-card .icon { color: var(--rust); }
+    .model-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 17px; }
+    .model-tags span { border: 1px solid #d6d2c9; border-radius: 6px; padding: 3px 7px; font: .73rem/1.5 var(--mono); }
+    .reading { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+    .article { display: flex; flex-direction: column; border-radius: 16px; border: 1px solid var(--line); background: #ffffff70; overflow: hidden; }
+    .article h3 { line-height: 1.32; font-size: 1.21rem; }
+    .article p { font-size: .94rem; margin-top: 8px; }
+    .article div { padding: 21px; }
+    .article .cover { background: var(--wash); width: 100%; height: 118px; color: var(--ink); }
+    .article .icon { margin: auto 20px 18px auto; color: var(--rust); }
+    .article:is(:hover, :focus-visible) { border-color: currentColor; }
+    @media (min-width: 1080px) {
+      .reading { grid-template-columns: repeat(6, 1fr); }
+      .article { grid-column: span 2; }
+      .article:nth-child(-n+2) { grid-column: span 3; }
+    }
     .skills details { border-top: 1px solid var(--line); }
     .skills summary { width: 100%; font-size: 1.13rem; letter-spacing: -.025em; padding: 18px 0; justify-content: space-between; }
     .skills summary::before { order: 2; }
     .skills ul { columns: 2; column-gap: 3rem; padding-bottom: 25px; }
     .skills li { break-inside: avoid; margin: 0 0 10px; }
-    .degree { margin-bottom: 30px; }
+    .degree { margin-top: 30px; }
     .degree p { margin-top: 9px; }
     .progress { font: .8rem var(--mono); color: var(--rust); }
     #contact { background: var(--ink); color: var(--paper); }
@@ -262,6 +277,7 @@
       letter-spacing: .055em;
       margin-top: 24px;
     }
+    .pilot { font-size: .88rem; margin-block: 4px 12px; }
     .outcomes {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -449,10 +465,6 @@
       .company h3 { font-size: 1.3rem; }
       .position { font-size: 1.1rem; }
       .feature-top { gap: 15px; }
-      .article { grid-template-columns: 1fr auto; gap: 8px 12px; }
-      .source { grid-column: 1; }
-      .article div { grid-column: 1; }
-      .article .icon { grid-column: 2; grid-row: 1; }
       .skills ul { columns: 1; }
       #contact p { font-size: 1rem; }
     }
@@ -466,7 +478,7 @@
       .outcomes dt { margin-top: 0; font-size: .84rem; line-height: 1.4; }
     }
     @media (max-width: 455px) {
-      .feature .links { display: grid; grid-template-columns: auto 1fr; gap: 0 28px; }
+      .feature .links { gap: 0 16px; }
     }
     @media (max-width: 375px) {
       .actions .button { padding-inline: 11px; font-size: .825rem; gap: 7px; }
@@ -539,7 +551,7 @@
           <p class="role">Senior AI Engineer · ICC Takeda</p>
           <p class="lead">I build AI products for people who have to stand behind every decision.</p>
           <div class="actions">
-            <a class="button" href="#projects">View projects <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+            <a class="button" href="#experience">See impact <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
             <button class="ask-action open-explorer" data-open="ask" type="button" aria-haspopup="dialog" aria-labelledby="ask-label" aria-describedby="ask-hint" hidden>
               <span class="button primary" id="ask-label"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Ask Biswajit</span>
               <span class="ask-hint" id="ask-hint">
@@ -568,17 +580,18 @@
     <section class="wrap section split" id="about">
       <h2>About me</h2>
       <div class="bio">
-        <p>At <strong>Takeda Pharmaceuticals</strong>, I work with operations leaders and plasma centre managers to decide where AI can save time or reduce costs. For a centre manager, that can mean spotting a staffing shortage in time to change next week’s schedule.</p>
-        <p>I’ve spent more than four years taking machine learning projects from the first conversation with users to production. In regulated work, I pair language models with explicit rules so people can trace a decision back to its source.</p>
+        <p data-fact="about.intro">I’m an AI engineer with more than four years of experience building products in healthcare and education. I start by asking the people doing the work which decisions are hardest and what a better outcome would look like.</p>
+        <p data-fact="about.detail">At Takeda ICC India, I lead AI product development from initial design through production rollout. I work with business stakeholders and the enterprise platform team to agree on priorities, resolve dependencies and keep delivery on track.</p>
+        <p data-fact="about.community">I also build <a class="story-link" href="#projects">open-source tools</a> and <a class="story-link" href="#writing">write about my experiments</a> with language models, including the ones that didn’t work.</p>
       </div>
     </section>
 
     <section class="wrap section" id="experience">
       <div class="experience-heading">
         <h2>Experience</h2>
-        <button class="button open-explorer" data-open="role" type="button" aria-haspopup="dialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Role Explorer</button>
+        <button class="button open-explorer" data-open="role" type="button" aria-haspopup="dialog" hidden><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Compare a job description</button>
       </div>
-      <article class="job" id="takeda">
+      <article class="job" id="takeda" data-employer="Takeda">
         <div class="company">
           <h3>Takeda Pharmaceuticals</h3>
           <span class="date">Oct 2025 — Present</span>
@@ -586,39 +599,65 @@
         </div>
         <div>
           <h3 class="position">Senior AI Engineer</h3>
-          <p>At Takeda ICC India, I’m a founding GenAI Engineer dedicated to PDT. I lead three engineers and work with operations and marketing leaders to set priorities, test prototypes with users and take products from pilot to production.</p>
+          <p><span data-fact="lead.intro">At Takeda ICC India, I’m a founding GenAI Engineer dedicated to Plasma-Derived Therapies (PDT). I lead three engineers.</span> <span data-fact="lead.lead">I work with BioLife’s operations and marketing leaders to decide which problems to tackle and how to measure results.</span> <span data-fact="lead.tech">I guide the team from discovery with users through architecture decisions and production rollout.</span></p>
           <div class="takeda-impact">
             <div>
-              <h4 class="basis">WCO Coach · Forecast for 240+ centres</h4>
+              <h4 class="basis">WCO Coach · Staffing forecast for <span data-fact="wco.scope" data-param="true">240+ centres</span></h4>
+              <p class="pilot" data-fact="wco.pilot" data-rel="deployment" data-status="pilot">The WCO Coach pilot covers 40% of US centres.</p>
               <dl class="outcomes">
-                <div><dt>in annual savings from fewer understaffed weeks</dt><dd>$1.74M</dd></div>
-                <div><dt>share of centres missing productivity targets</dt><dd>32% <span>→</span> 23%</dd></div>
+                <div><dt>projected annual savings from fewer understaffed weeks</dt><dd data-fact="wco.amount" data-rel="outcomes" data-measure="financial" data-status="forecast" data-terms="savings|cost reduction|roi" data-statement="For a rollout across {scope}, BioLife forecasts {value} in annual savings from fewer understaffed weeks." data-requires="pilot" data-highlight="true">$1.74M</dd></div>
+                <div><dt>projected share of centres missing productivity targets</dt><dd data-fact="wco.change" data-rel="outcomes" data-measure="productivity" data-status="forecast" data-terms="productivity|targets" data-statement="Across {scope}, the projected share of centres missing productivity targets would change from {value}." data-requires="pilot">32% <span>→</span> 23%</dd></div>
               </dl>
             </div>
             <div>
-              <h4 class="basis">Digital Donor Journey</h4>
+              <h4 class="basis">Digital Donor Journey · In production</h4>
               <dl class="outcomes">
-                <div><dt>self-service queries per month from marketing teams</dt><dd>~500</dd></div>
+                <div><dt>self-service queries per month from marketing teams</dt><dd data-fact="donor.count" data-rel="outcomes" data-status="adoption" data-terms="adoption|monthly queries|usage" data-statement="Marketing teams run {value} self-service queries a month through Digital Donor Journey." data-highlight="true">~500</dd></div>
               </dl>
             </div>
             <div>
-              <h4 class="basis">Data Protection</h4>
+              <h4 class="basis">Data Protection · In production</h4>
               <dl class="outcomes">
-                <div><dt>apps using shared checks for personal and health data</dt><dd>30+</dd></div>
+                <div><dt>apps using shared checks for personal and health data</dt><dd data-fact="privacy.count" data-rel="outcomes" data-status="adoption" data-terms="scale|adoption|apps" data-statement="Data Protection screens for personal and health information across {value} internal apps." data-highlight="true">30+</dd></div>
               </dl>
             </div>
           </div>
           <details>
-            <summary aria-label="Work highlights at Takeda">Work highlights</summary>
+            <summary aria-label="Delivery stories at Takeda">How I delivered the work</summary>
             <ul class="points">
-              <li><strong>WCO Coach.</strong> I worked with centre managers to spot staffing gaps before the week begins. I designed a Databricks workflow that drafts schedules with a language model, checks staffing numbers against demand and sends the plans to managers in Teams. The pilot covers 40% of US centres. BioLife leadership validated the full rollout forecast.</li>
-              <li><strong>Digital Donor Journey.</strong> I secured production funding after showing BioLife’s Head of Business Operations a prototype that pinpointed where donors dropped out between sign-up and repeat donation. I built the pipelines and API that let 10+ analysts and leads ask questions in plain language. The system screens for sensitive data, runs generated SQL on Databricks and uses Claude to summarise results.</li>
-              <li><strong>Data Protection.</strong> I gave product teams a single service for detecting personal and health information across applications. I fine-tuned, evaluated and deployed a Llama 3.2 3B model that achieved 95% accuracy with 70 ms p95 latency.</li>
+              <li>
+                <strong data-project="wco" data-aliases="WCO|Workforce Coach" data-stage="pilot" data-terms="staffing|workforce planning|productivity|data discovery|stakeholder discussions|business discovery|stakeholder alignment|scheduling|planning|capacity planning|workforce|understaffed">WCO Coach.</strong>
+                <span data-fact="wco.intro" data-focus="Workforce planning" data-rel="problem stakeholders ownership" data-terms="discovery|manager interviews|stakeholders|end users|discovery with users|business alignment">I led discussions with plasma centre managers and analysed demand and staffing data to identify gaps in weekly schedules. I now lead development of WCO Coach.</span>
+                <span data-fact="wco.tech" data-focus="Staffing and validation" data-rel="architecture ownership" data-terms="deterministic checks|guardrails|implementation|teams integration">I designed a Databricks workflow that uses a language model to draft schedules, checks staffing against demand and sends validated plans to managers in Teams.</span>
+                <span data-fact="wco.detail" data-rel="stakeholders measurement" data-status="forecast" data-requires="pilot" data-terms="validation|leadership">BioLife leadership validated the forecast for a wider rollout.</span>
+              </li>
+              <li>
+                <strong data-project="donor" data-aliases="Donor Journey|DDJ" data-stage="production" data-terms="marketing analytics|adoption|product discovery|production rollout|natural language analytics|self service|production genai|conversational analytics|enterprise ai">Digital Donor Journey.</strong>
+                <span data-fact="donor.lead" data-focus="Discovery and funding" data-rel="problem stakeholders ownership" data-terms="funded|approved|funding|executives|buy in|poc|influence|zero to one|product discovery|sign off|mvp|skeptical|prototype">I secured production funding by showing BioLife’s Head of Business Operations a prototype that revealed where donors dropped out between sign-up and repeat donation.</span>
+                <span data-fact="donor.intro" data-focus="Product ownership" data-rel="ownership stakeholders" data-terms="api|architecture decisions|rollout|hands on|coding|donor funnel">I led architecture and deployment decisions for Digital Donor Journey. I built the data pipelines and API that let 10+ analysts and leads explore donor drop-off in plain language.</span>
+                <span data-fact="donor.tech" data-focus="Natural-language analytics" data-rel="architecture" data-terms="architecture|workflow|text2sql|nl2sql|sql|claude|query routing|self service analytics">The system screens for sensitive data, runs generated SQL queries on Databricks and uses Claude to summarise results.</span>
+                <span data-fact="donor.cloud" data-focus="API deployment" data-rel="deployment" data-terms="aws|lambda|api gateway|websocket|production|deployment">I deployed a FastAPI service on AWS Lambda with a WebSocket endpoint through API Gateway.</span>
+              </li>
+              <li>
+                <strong data-project="privacy" data-stage="production" data-terms="pii|phi|privacy|sensitive data|guardrails|data governance|safety|risk|health data|data security|model deployment|inference|regulated|personal data">Data Protection.</strong>
+                <span data-fact="privacy.intro" data-focus="Shared privacy controls" data-rel="problem stakeholders ownership">Product teams needed a consistent way to detect personal and health information. I built a shared screening service.</span>
+                <span data-fact="privacy.tech" data-focus="Model fine-tuning" data-rel="architecture ownership deployment" data-terms="fine tuning|llama|production|training|model deployment|tuning open">I fine-tuned, evaluated and deployed Llama 3.2 3B for these checks.</span>
+                <span data-fact="privacy.impact" data-focus="Model performance" data-rel="outcomes" data-measure="performance" data-status="measured" data-terms="latency|accuracy|model performance|p95|inference">The model reached 95% detection accuracy with 70 ms p95 latency.</span>
+              </li>
+              <li>
+                <strong data-project="govern" data-terms="model selection|model evaluation|model drift|model governance|migration|evaluation|cost per task|model choice|model comparison|tool calling accuracy|architecture council">Model selection and adoption.</strong>
+                <span data-fact="govern.intro" data-rel="architecture ownership stakeholders outcomes" data-terms="approval|governance|choice|testing|evaluation">I compared models on tool use, output consistency, safety and cost per task. The architecture council approved model choices based on these tests.</span>
+                <span data-fact="govern.tech" data-rel="problem ownership" data-terms="drift|migration">I used the evaluations to guide migrations when models drifted or were retired.</span>
+              </li>
+              <li>
+                <strong data-project="enablement" data-terms="teaching|enablement|workshops|ai adoption|educate|communicating|training sessions|non technical|knowledge sharing|technical audiences|teach">AI enablement.</strong>
+                <span data-fact="enablement.intro" data-rel="ownership stakeholders outcomes" data-status="reported">I taught 40+ GenAI sessions for business and engineering teams across Takeda.</span>
+              </li>
             </ul>
           </details>
         </div>
       </article>
-      <article class="job" id="invoice">
+      <article class="job" id="invoice" data-employer="EY">
         <div class="company">
           <h3>Ernst &amp; Young</h3>
           <span class="date">Jul 2024 — Sep 2025</span>
@@ -626,24 +665,39 @@
         </div>
         <div>
           <h3 class="position">Senior Analyst, AI Engineering</h3>
-          <p>BioLife was paying for repairs its warranties already covered. I led <strong>Invoice Guard</strong> from the first review of the problem through rollout. It checks more than 800 work orders a month and flags charges before payment.</p>
+          <p><span data-fact="invoice.intro" data-focus="Customer delivery" data-rel="problem stakeholders ownership" data-terms="customer delivery|end to end|consulting|discovery|client facing|production|forward deployed|client engagement|trusted advisor|embedded">At EY, I worked directly with BioLife, Takeda’s plasma donation business, to identify repairs already covered by warranty. I led Invoice Guard from discovery through production rollout.</span> <span data-fact="invoice.detail" data-rel="outcomes" data-status="measured" data-terms="volume|scale|automation|work orders">Invoice Guard checks more than 800 work orders a month and flags charges before payment.</span></p>
           <p class="basis">Results in production</p>
           <dl class="outcomes" aria-label="Results in production">
-            <div><dt>in overpayments prevented each year</dt><dd>$2M+</dd></div>
+            <div><dt>in overpayments prevented each year</dt><dd data-fact="invoice.amount" data-rel="outcomes" data-measure="financial" data-status="measured" data-terms="roi|cost savings|cost avoidance|savings|reduction|business impact|money|bottom line" data-statement="Invoice Guard prevents {value} in annual overpayments for warranty-covered repairs.">$2M+</dd></div>
             <div><dt>of manual review saved each month</dt><dd>145+ hours</dd></div>
           </dl>
           <details>
-            <summary aria-label="Work highlights at Ernst &amp; Young">Work highlights</summary>
+            <summary aria-label="Delivery stories at Ernst &amp; Young">How I delivered the work</summary>
             <ul class="points">
-              <li><strong>Invoice Guard.</strong> Monthly review time fell from 150 hours to under five for 30+ users. I built PySpark pipelines on Databricks that use Claude to classify each repair. A separate set of rules determines warranty coverage, so reviewers can trace how the system reached its decision. I deployed the FastAPI backend on AWS Lambda and guided the TypeScript frontend work. Takeda hired me directly after the engagement.</li>
-              <li><strong>SOP Navigator.</strong> I designed a retrieval assistant using AWS Bedrock and Databricks Vector Search so compliance teams could ask questions about operating procedures.</li>
-              <li><strong>Evaluation.</strong> I created test datasets and pipelines to measure answer accuracy, faithfulness, retrieval recall, latency and hallucination rates across language model applications.</li>
-              <li><strong>Analytics.</strong> I built a natural-language tool for querying work orders that saves about 10 hours a week.</li>
+              <li>
+                <strong data-project="invoice" data-stage="production" data-terms="warranty|invoices|payments|overpayments|overpayment|work orders|auditability|explainability|explicit rules|financial impact|cost avoidance|consulting|client delivery|professional services|full stack|enterprise ai">Invoice Guard.</strong>
+                <span data-fact="invoice.tech" data-focus="Auditable decisions" data-rel="architecture ownership" data-terms="pyspark|spark|etl|databricks|claude|data engineering|architecture|audit|rules|pipelines">I built PySpark pipelines on Databricks that use Claude to classify repairs. Separate rules determine warranty coverage so reviewers can trace each decision.</span>
+                <span data-fact="invoice.cloud" data-focus="Application deployment" data-rel="deployment ownership" data-terms="aws|lambda|backend|cloud deployment|frontend|typescript|full stack">I deployed the FastAPI backend on AWS Lambda and guided the TypeScript frontend work.</span>
+                <span data-fact="invoice.reach" data-rel="outcomes" data-measure="time" data-status="measured" data-terms="time|manual review|efficiency|hours|time savings|users">For 30+ users, monthly manual review fell from 150 hours to under five.</span>
+                <span data-fact="invoice.lead" data-rel="outcomes" data-terms="hired|transition|career move">Takeda hired me directly after the engagement.</span>
+              </li>
+              <li>
+                <strong data-project="rag" data-stage="design" data-terms="rag|retrieval|grounding|sops|document search|vector database|compliance|document retrieval|knowledge base|semantic search">SOP Navigator.</strong>
+                <span data-fact="rag.intro" data-focus="Retrieval for compliance" data-rel="problem stakeholders architecture ownership" data-terms="bedrock|vector search|retrieval|rag">Compliance teams searched PDFs by hand. I designed SOP Navigator, a retrieval assistant with AWS Bedrock and Databricks Vector Search so they could ask questions about operating procedures.</span>
+              </li>
+              <li>
+                <strong data-project="eval" data-terms="llm evaluation|evals|hallucination|golden datasets|retrieval quality|retrieval recall|faithfulness|llm quality|evaluation datasets|hallucinations|groundedness">LLM evaluation.</strong>
+                <span data-fact="eval.intro" data-focus="Evaluation and grounding" data-rel="ownership architecture measurement" data-terms="evaluation|retrieval recall|hallucinations|faithfulness|latency|test datasets">At EY, I built test datasets and pipelines to measure answer accuracy, faithfulness, retrieval recall, latency and hallucination rates across language model applications.</span>
+              </li>
+              <li>
+                <strong data-project="orders" data-terms="querying work orders|work order data|analytics tool">Work order analytics.</strong>
+                <span data-fact="orders.intro" data-rel="problem ownership outcomes" data-status="reported">I built a plain-language query tool for work orders that saves about 10 hours a week.</span>
+              </li>
             </ul>
           </details>
         </div>
       </article>
-      <article class="job" id="iamneo">
+      <article class="job" id="iamneo" data-employer="Iamneo">
         <div class="company">
           <h3>Iamneo Edutech</h3>
           <span class="date">Jun 2022 — Jun 2024</span>
@@ -651,16 +705,22 @@
         </div>
         <div>
           <h3 class="position">Associate Data Science Engineer</h3>
-          <p>I led the launch of <strong>Neo-screener</strong>, an AI interview and video assessment product. I also automated recurring reports so the team could spend less time compiling them.</p>
+          <p data-fact="iamneo.intro" data-rel="ownership stakeholders deployment" data-terms="team|cross functional">I led the cross-functional team that launched <strong>Neo-screener</strong>, a product for AI interviews and video assessments.</p>
           <p class="basis">Reporting automation</p>
           <dl class="outcomes" aria-label="Reporting automation">
-            <div><dt>of staff time saved each week</dt><dd>20 hours</dd></div>
+            <div><dt>of staff time saved each week</dt><dd data-fact="reports.hours" data-rel="outcomes" data-measure="time" data-status="reported" data-statement="Reporting automation saves {value} of staff time each week.">20 hours</dd></div>
           </dl>
           <details>
-            <summary aria-label="Work highlights at Iamneo">Work highlights</summary>
+            <summary aria-label="Delivery stories at Iamneo">How I delivered the work</summary>
             <ul class="points">
-              <li>I trained the language models for Neo-screener in PyTorch and deployed its FastAPI backend on Azure Kubernetes Service.</li>
-              <li>I automated analytics reports using BigQuery and Cloud Functions.</li>
+              <li>
+                <strong data-project="iamneo" data-name="Neo-screener" data-stage="launched" data-terms="recruiting|video assessment|edtech|aks|cloud|machine learning|trained models|model training|cross functional launch">Product engineering.</strong>
+                <span data-fact="iamneo.tech" data-focus="Training and deployment" data-rel="architecture ownership deployment" data-terms="pytorch|aks|azure|kubernetes|training|model training">I trained the language models for Neo-screener in PyTorch and deployed its FastAPI backend on Azure Kubernetes Service.</span>
+              </li>
+              <li>
+                <strong data-project="reports" data-aliases="Reporting automation" data-terms="gcp|reporting automation|analytics reports">Reporting.</strong>
+                <span data-fact="reports.intro" data-rel="problem ownership architecture" data-terms="bigquery|cloud functions">I automated recurring analytics reports with BigQuery and Cloud Functions.</span>
+              </li>
             </ul>
           </details>
         </div>
@@ -673,15 +733,17 @@
         <a href="https://github.com/biswa-mohapatro" class="jump" target="_blank" rel="noopener noreferrer">More on GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
       <div class="projects">
-        <article class="feature" id="nirnaya">
+        <article class="feature" id="nirnaya" data-stage="released" data-aliases="Nirnaya|Nirnay" data-terms="decision model|model training|open weights|open source|training a model|calibration|accuracy|held out|evaluation|offline evaluation|confidence|deep learning|personal project|catastrophic forgetting|tradeoffs|trade offs|challenge|went wrong|failed experiment|setback|model optimization">
           <div class="feature-top">
             <div>
-              <div class="eyebrow">Featured project · Apache 2.0</div>
-              <h3>Nirnaya-Flash</h3>
-              <p>I trained a 421M-parameter decision model on one laptop. Given a passage and a question, it scores every possible answer in one pass. The application gets a probability for each choice in about 10 ms.</p>
+              <a class="model-card" href="https://huggingface.co/9337aaric/Nirnaya-Flash" target="_blank" rel="noopener noreferrer">
+                <span class="eyebrow"><span aria-hidden="true">🤗</span> Hugging Face · 9337aaric</span>
+                <h3>Nirnaya-Flash <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></h3>
+                <p data-fact="nirnaya.intro" data-rel="problem ownership architecture outcomes" data-status="benchmark" data-terms="latency|inference|laptop">I trained a 421M-parameter decision model on one laptop. Nirnaya-Flash scores all candidate answers in one pass and returns calibrated probabilities in 10 ms per question (median).</p>
+                <span class="model-tags"><span>ModernBERT</span><span>MLX · PyTorch</span><span>Apache 2.0</span></span>
+              </a>
               <div class="links">
                 <a href="https://github.com/biswa-mohapatro/nirnaya" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-                <a href="https://huggingface.co/9337aaric/Nirnaya-Flash" target="_blank" rel="noopener noreferrer">Hugging Face <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
                 <a href="https://pypi.org/project/nirnaya/" target="_blank" rel="noopener noreferrer">PyPI <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
                 <a href="https://biswa-mohapatro.github.io/nirnaya/" target="_blank" rel="noopener noreferrer">Write-up <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
@@ -689,29 +751,44 @@
             <div class="evaluation">
               <div class="filters" role="group" aria-label="Which predictions to evaluate">
                 <button type="button" aria-pressed="true" data-accuracy="77.1"
-                        data-result="Across all 2,000 decisions in the held-out test set.">All decisions</button>
+                        data-result="All 2,000 held-out decisions across 400 cases, including yes/no, multiple-choice and rating questions.">All decisions</button>
                 <button type="button" aria-pressed="false" data-accuracy="98.6"
-                        data-result="Only predictions with at least 90% confidence. Lower-confidence cases are excluded.">≥ 90% confidence</button>
+                        data-result="At ≥90% confidence, coverage was 21.7% of the test set. Accuracy here is measured within that group.">≥ 90% confidence</button>
               </div>
               <div aria-live="polite" aria-atomic="true">
                 <div class="score"><strong>77.1%</strong> accuracy</div>
                 <div class="matrix" aria-hidden="true"></div>
-                <p>Across all 2,000 decisions in the held-out test set.</p>
+                <p>All 2,000 held-out decisions across 400 cases, including yes/no, multiple-choice and rating questions.</p>
               </div>
             </div>
           </div>
           <details>
             <summary>Training and evaluation</summary>
             <ul class="points">
-              <li><strong>Architecture.</strong> A ModernBERT-large encoder with a newly initialised decision transformer and a shared marker-scoring head. Each candidate answer attends to the input, the question and the competing options.</li>
-              <li><strong>Training under hardware limits.</strong> 46 experiments in MLX on a 24 GB Apple M5 Pro. Compiling forward, backward and AdamW into one graph cut step time from 0.354 to 0.156 s and peak memory from 12.9 to 8.3 GB.</li>
-              <li><strong>Catastrophic forgetting.</strong> Sequential full fine-tuning erased earlier skills (BoolQ 0.78 &rarr; 0.45). I replaced it with a joint replay curriculum, then fitted temperature calibration on a separate held-out split.</li>
-              <li><strong>Rigorous evaluation.</strong> Deterministic, leakage-checked, SHA-256-bound datasets and a single pre-registered run on a sealed test set. The model reached 77.1% accuracy (95% CI 75.0&ndash;79.2%), ECE 0.054 (down from 0.130), 98.6% accuracy at &ge;0.90 confidence, and 10 ms median latency per question.</li>
-              <li><strong>Release.</strong> A PyPI package with MLX and PyTorch runtimes, Hugging Face weights, and an Ollama-compatible HTTP server with bearer-token auth.</li>
+              <li>
+                <strong>Architecture.</strong>
+                <span data-fact="nirnaya.tech" data-focus="Model architecture" data-rel="architecture" data-terms="modernbert|transformers|model architecture">I paired a ModernBERT-large encoder with a new decision transformer and a shared scoring head. Each answer attends to the passage, the question and the other options.</span>
+              </li>
+              <li>
+                <strong>Training under hardware limits.</strong>
+                <span data-fact="nirnaya.detail" data-focus="Training efficiency" data-rel="architecture ownership outcomes" data-status="benchmark" data-terms="hardware|experiments|memory|training|mlx|optimization">I ran 46 experiments in MLX on a 24 GB Apple M5 Pro. Compiling the forward pass, backpropagation and AdamW together cut time per step from 0.354 to 0.156 seconds and peak memory from 12.9 to 8.3 GB.</span>
+              </li>
+              <li>
+                <strong>Catastrophic forgetting.</strong>
+                <span data-fact="nirnaya.challenge" data-rel="problem ownership outcomes" data-status="benchmark" data-terms="forgetting|failure|challenge|went wrong|trade offs|calibration|joint replay">Sequential fine-tuning erased earlier skills (BoolQ fell from 0.78 to 0.45). I switched to joint replay and calibrated the model on a separate split. Expected calibration error fell from 0.130 to 0.054.</span>
+              </li>
+              <li>
+                <strong>Held-out evaluation.</strong>
+                <span data-fact="nirnaya.impact" data-focus="Calibration and evaluation" data-rel="outcomes" data-measure="accuracy" data-status="benchmark" data-terms="accuracy|evaluation|confidence|coverage|held out|threshold|benchmark">On 2,000 held-out decisions, accuracy was 77.1% overall (95% CI 75.0–79.2%). At the 90% confidence threshold, accuracy reached 98.6% with 21.7% coverage.</span>
+              </li>
+              <li>
+                <strong>Release.</strong>
+                <span data-fact="nirnaya.release" data-rel="deployment ownership" data-terms="release|open source|github|pypi|hugging face|published|source code|weights">I published the weights on Hugging Face and a PyPI package with MLX and PyTorch runtimes and an Ollama-compatible HTTP server.</span>
+              </li>
             </ul>
           </details>
         </article>
-        <article class="project" id="bi">
+        <article class="project" id="bi" data-terms="business intelligence|text2sql|nl2sql|sql|postgres|structured data|analytics">
           <svg class="sketch" viewBox="0 0 108 40" aria-hidden="true">
             <use href="#i-message" x="0" y="10" width="22" height="22"/>
             <path class="wire" d="M26 20h13m29 0h12"/>
@@ -719,10 +796,10 @@
             <path class="signal" pathLength="1" d="M87 29v-8m7 8V11m7 18V16" stroke-width="3"/>
           </svg>
           <h3><a href="https://github.com/biswa-mohapatro/conversational-bi" target="_blank" rel="noopener noreferrer">Conversational BI <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
-          <p>Ask questions in plain language. The backend generates SQL, corrects errors and streams analysis from Databricks, PostgreSQL or DuckDB.</p>
+          <p data-fact="bi.intro" data-rel="problem architecture">Conversational BI turns plain-language questions into SQL, corrects errors and streams analysis from Databricks, PostgreSQL or DuckDB.</p>
           <div class="tags">Text-to-SQL · ChromaDB · FastAPI</div>
         </article>
-        <article class="project" id="sdlc">
+        <article class="project" id="sdlc" data-terms="coding agents|handoffs|agent orchestration|multi agent|copilot|mcp|code review">
           <svg class="sketch" viewBox="0 0 108 40" aria-hidden="true">
             <path class="wire" d="M7 20h11c5 0 4-13 10-13h50c5 0 4 13 10 13h10M7 20h11c5 0 4 13 10 13h50c5 0 4-13 10-13h10"/>
             <g fill="var(--paper)">
@@ -733,20 +810,20 @@
             <circle class="signal" pathLength="1" cx="99" cy="20" r="5" fill="var(--accent)"/>
           </svg>
           <h3><a href="https://github.com/biswa-mohapatro/Agentic-SDLC" target="_blank" rel="noopener noreferrer">Agentic SDLC <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
-          <p>Eight GitHub Copilot agents take a feature from requirements through testing and code review. Hooks block destructive commands and log each handoff.</p>
+          <p data-fact="sdlc.intro" data-focus="Software delivery" data-rel="problem architecture">Eight GitHub Copilot agents take a feature from requirements through testing and code review. Hooks block destructive commands and log each handoff.</p>
           <div class="tags">GitHub Copilot · MCP · Agents</div>
         </article>
-        <article class="project" id="pragma">
+        <article class="project" id="pragma" data-terms="multi agent|agent orchestration|agent framework|memory|agentic|python|agents">
           <svg class="sketch" viewBox="0 0 108 40" aria-hidden="true">
             <path class="wire" d="M3 20H37M72 20h8c9 0 3-14 13-14h8M72 20h29M72 20h8c9 0 3 14 13 14h8"/>
             <use href="#i-stack" x="40" y="6" width="28" height="28"/>
             <path class="signal" pathLength="1" d="M100 6h1m-1 14h1m-1 14h1" stroke-width="6"/>
           </svg>
           <h3><a href="https://github.com/biswa-mohapatro/pragma" target="_blank" rel="noopener noreferrer">Pragma <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
-          <p>A Python framework for coordinating agents across OpenAI, Anthropic, Gemini and Ollama. It isolates memory by session and runs without third-party dependencies.</p>
+          <p data-fact="pragma.intro" data-focus="Agent orchestration" data-rel="problem architecture">Pragma is a Python framework for coordinating agents across OpenAI, Anthropic, Gemini and Ollama. It isolates memory by session and runs without third-party dependencies.</p>
           <div class="tags">Python · Multi-agent systems</div>
         </article>
-        <article class="project" id="escalation">
+        <article class="project" id="escalation" data-terms="agent|agentic|human in the loop|tool calling|human review|hitl|human oversight|support agent|escalations|human approve|handoff|policy">
           <svg class="sketch" viewBox="0 0 108 40" aria-hidden="true">
             <use href="#i-message" x="0" y="10" width="22" height="22"/>
             <path class="wire" d="M26 20h14m16 0h3c12 0 8-13 20-13h8M56 20h3c12 0 8 13 20 13h8"/>
@@ -757,10 +834,10 @@
             </g>
           </svg>
           <h3><a href="https://github.com/biswa-mohapatro/donor-escalation-agent" target="_blank" rel="noopener noreferrer">Donor Escalation Agent <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
-          <p>A support agent for plasma donors that checks ticket status, cites policy text and routes urgent or uncertain cases to a person.</p>
+          <p data-fact="escalation.intro" data-focus="Human oversight" data-rel="problem stakeholders architecture">This support agent for plasma donors checks ticket status, cites policy text and routes urgent or uncertain cases to a person.</p>
           <div class="tags">Pragma · FastAPI · Ollama</div>
         </article>
-        <article class="project" id="shield">
+        <article class="project" id="shield" data-terms="code quality|security|mcp|offline|testing|ci cd|mutation testing|validation">
           <svg class="sketch" viewBox="0 0 108 40" aria-hidden="true">
             <path d="m9 14-6 6 6 6m15-12 6 6-6 6m-5-16-6 20"/>
             <path class="wire" d="M35 20h11m32 0h10"/>
@@ -768,17 +845,17 @@
             <path class="signal" pathLength="1" d="m92 20 4 4 8-9" stroke-width="2.5"/>
           </svg>
           <h3><a href="https://github.com/biswa-mohapatro/PySheild" target="_blank" rel="noopener noreferrer">PyShield <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
-          <p>An offline validation tool for AI-generated code. It checks syntax trees, runs mutation tests and tests for sensitive data exposure without calling a model.</p>
+          <p data-fact="shield.intro" data-rel="problem architecture">PyShield validates AI-generated code offline. It checks syntax trees, runs mutation tests and tests for sensitive data exposure without calling a model.</p>
           <div class="tags">Python · MCP · CI/CD</div>
         </article>
-        <article class="project" id="benchmark">
+        <article class="project" id="benchmark" data-terms="load testing|lora|hardware|benchmarking|workstation|local inference|performance">
           <svg class="sketch" viewBox="0 0 108 40" aria-hidden="true">
             <path class="wire" d="M3 8H104M3 20H104M3 32H104"/>
             <path d="M3 30h9l4-5 5 5h7l5-10 5 10h6l5-15 6 16 5-24 6 22 6-13 5 13h8l5-6 4 6h10"/>
             <path class="signal" pathLength="1" d="m44 30 5-15 6 16 5-24 6 22 6-13 5 13" stroke-width="2.2"/>
           </svg>
           <h3><a href="https://github.com/biswa-mohapatro/ai-benchmark" target="_blank" rel="noopener noreferrer">AI Workload Benchmark <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
-          <p>A benchmark that measures how well a workstation sustains AI workloads, from local inference to LoRA fine-tuning, under increasing load.</p>
+          <p data-fact="benchmark.intro" data-rel="problem architecture measurement">This benchmark measures how well a workstation sustains AI workloads, from local inference to LoRA fine-tuning, under increasing load.</p>
           <div class="tags">PyTorch · Ollama · Benchmarking</div>
         </article>
       </div>
@@ -788,46 +865,58 @@
       <div class="heading">
         <h2>Writing</h2>
       </div>
+      <div class="reading">
       <a class="article" href="https://biswa-mohapatro.github.io/nirnaya/" target="_blank" rel="noopener noreferrer">
-        <span class="source">Build log</span>
+        <svg class="cover" style="--wash:#f9e5d8" viewBox="0 0 240 102" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M60 75H180M80 75V25H160V75M93 60l14-12 10 4 21-16"/><path d="M139 47V35H127" stroke="var(--rust)" stroke-width="3"/>
+        </svg>
         <div>
-          <h3>Training a 421M Decision Model on One Laptop: 46 Experiments, Failures, and a Reproducible Recipe</h3>
-          <p>How I handled catastrophic forgetting, calibrated predictions and tested the final model.</p>
+          <h3>Training a 421M model on one laptop</h3>
+          <p>What 46 experiments taught me about forgotten skills, calibration and testing a model on unseen data.</p>
         </div>
         <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
       </a>
       <a class="article" href="https://biswajit-mohapatra.medium.com/enhancing-llms-response-buffer-of-thoughts-1b334bc80ca0" target="_blank" rel="noopener noreferrer">
-        <span class="source">Medium</span>
+        <svg class="cover" style="--wash:#e4ede8" viewBox="0 0 240 102" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M102 60a22 22 0 1 1 0-1M138 60a22 22 0 1 1 0-1M120 60a22 22 0 1 1 0-1"/><path d="M117 50l10 10-10 10" stroke="var(--rust)" stroke-width="3"/>
+        </svg>
         <div>
-          <h3>Enhancing LLMs Response: Buffer of Thoughts</h3>
-          <p>How retrieving past reasoning patterns changes model performance and cost.</p>
+          <h3>Can a language model reuse a good idea?</h3>
+          <p>How Buffer of Thoughts reuses reasoning patterns and what that costs.</p>
         </div>
         <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
       </a>
       <a class="article" href="https://biswajit-mohapatra.medium.com/nlp-evolution-from-rules-to-generative-ai-e5a40163ec37" target="_blank" rel="noopener noreferrer">
-        <span class="source">Medium</span>
+        <svg class="cover" style="--wash:#e9e7f3" viewBox="0 0 240 102" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M71 25H94M71 43H108M71 61H89M71 79H95M128 25L163 50 128 79V25L163 65 128 44 163 32"/><path d="M100 54h18m-6-6 6 6-6 6" stroke="var(--rust)" stroke-width="3"/>
+        </svg>
         <div>
-          <h3>From Rules to Reasoning: An Intuitive Journey Through NLP’s Evolution</h3>
+          <h3>From rules to reasoning</h3>
           <p>A short history of language processing, from hand-written rules to transformers.</p>
         </div>
         <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
       </a>
       <a class="article" href="https://biswajit-mohapatra.medium.com/the-deceptive-complexity-of-a-search-bar-a-system-design-deep-dive-0574a11fd9e3" target="_blank" rel="noopener noreferrer">
-        <span class="source">Medium</span>
+        <svg class="cover" style="--wash:#f6edd5" viewBox="0 0 240 102" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M60 35H143A16 16 0 1 1 143 67H60A16 16 0 1 1 60 35M62 51H100M118 51H126"/><path d="M146 50a7 7 0 1 1 0-1M151 55l20 21" stroke="var(--rust)" stroke-width="3"/>
+        </svg>
         <div>
-          <h3>The Deceptive Complexity of a Search Bar</h3>
-          <p>What happens between typing a query and seeing ranked results.</p>
+          <h3>What happens behind a search bar?</h3>
+          <p>How a search engine turns a few words into a ranked list of results.</p>
         </div>
         <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
       </a>
       <a class="article" href="https://pub.aimind.so/slopsquatting-when-ai-code-suggestions-go-bad-7a45135c4d7b" target="_blank" rel="noopener noreferrer">
-        <span class="source">AI Mind</span>
+        <svg class="cover" style="--wash:#e2ebf2" viewBox="0 0 240 102" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M91 35l29-14 29 14v32l-29 15-29-15zm0 0 29 15 29-15m-29 15v32"/><path d="M152 61l18 18m0-18-18 18" stroke="var(--rust)" stroke-width="3"/>
+        </svg>
         <div>
-          <h3>Slopsquatting: When AI Code Suggestions Go Bad</h3>
-          <p>How invented package names can put a software supply chain at risk.</p>
+          <h3>When AI invents a package name</h3>
+          <p>How attackers can exploit a coding assistant’s suggestion to install a dependency.</p>
         </div>
         <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
       </a>
+      </div>
     </section>
 
     <section class="wrap section split" id="skills">
@@ -923,26 +1012,24 @@
     <section class="wrap section split" id="education">
       <h2>Education</h2>
       <div>
-        <div class="degree">
-          <h3>B.Tech, Mechanical Engineering</h3>
-          <p>GIET University · 2017 — 2021 · CGPA 8.24/10</p>
-        </div>
-        <h3>Certifications</h3>
+        <h3>AI certifications &amp; training</h3>
         <ul class="points">
           <li>Databricks Certified Generative AI Engineer Associate</li>
-          <li>NVIDIA · Building RAG Agents with LLM</li>
+          <li>NVIDIA · Building RAG Agents with LLMs</li>
           <li>Databricks · Fundamentals of Generative AI</li>
-          <li>Full Stack Data Science Certification</li>
-          <li>Artificial Intelligence Operations</li>
           <li>AWS Certified Generative AI Developer – Professional <span class="progress">(in progress)</span></li>
         </ul>
+        <div class="degree">
+          <h3>Bachelor of Technology (B.Tech)</h3>
+          <p>GIET University · 2017–2021 · CGPA 8.24/10</p>
+        </div>
       </div>
     </section>
 
     <section class="section" id="contact">
       <div class="wrap">
         <h2>Get in touch<span>.</span></h2>
-        <p>I’m based in Bengaluru and happy to travel.</p>
+        <p>I’m based in Bengaluru, India, and happy to travel.</p>
         <a class="email" href="mailto:biswajit-mohapatra@hotmail.com">biswajit-mohapatra@hotmail.com</a>
         <div class="links">
           <a href="https://github.com/biswa-mohapatro" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -972,19 +1059,19 @@
         <section id="ask-view">
           <div class="ask-intro">
             <h2>What would you like to know<span>?</span></h2>
-            <p>Ask about Biswajit’s work, skills or experience. You can ask your first question while AI loads.</p>
+            <p>Ask about a project, a technical decision or a business result. You can type while AI loads.</p>
             <div class="starters">
               <button>What business impact has he delivered?</button>
-              <button>Has he led a team and worked with customers?</button>
-              <button>What has he built with language models?</button>
-              <button>How does he protect sensitive data?</button>
+              <button>What does he own at Takeda?</button>
+              <button>What has he built with GenAI?</button>
+              <button>Has he worked directly with clients?</button>
             </div>
           </div>
           <div class="conversation" role="log" aria-label="Portfolio questions and answers"></div>
         </section>
         <section id="role-view" hidden>
-          <h2>Explore a role<span>.</span></h2>
-          <p>Paste a job description to see how Biswajit has handled similar responsibilities and what his work delivered.</p>
+          <h2>Compare a job description<span>.</span></h2>
+          <p>Paste a role to see relevant projects, what Biswajit owned and the results. Your text stays on this device.</p>
           <form id="role-form" autocomplete="off">
             <label for="description">Role or requirements</label>
             <textarea id="description" rows="6" maxlength="16000" placeholder="We’re looking for someone to lead applied AI projects, deploy models and work with business teams…" required spellcheck="false"></textarea>
@@ -1015,10 +1102,12 @@
       </div>
     </div>
   </dialog>
-  <script defer src="./assistant/evidence.js?v=11"></script>
-  <script defer src="./assistant/search.js?v=9"></script>
-  <script defer src="./assistant/conversation.js?v=11"></script>
-  <script defer src="./assistant/ui.js?v=10"></script>
+  <script defer src="./assistant/projects.js?v=21"></script>
+  <script defer src="./assistant/evidence.js?v=19"></script>
+  <script defer src="./assistant/search.js?v=21"></script>
+  <script defer src="./assistant/conversation.js?v=21"></script>
+  <script defer src="./assistant/flow.js?v=18"></script>
+  <script defer src="./assistant/ui.js?v=18"></script>
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
 

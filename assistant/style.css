@@ -159,3 +159,98 @@ body:has(#explorer[open]) { overflow: hidden; }
   #explorer .streaming p::after { animation: reply-pulse .75s ease-in-out infinite alternate; }
 }
 @keyframes reply-pulse { to { opacity: .32; } }
+
+/* An expandable record of each turn. Progress follows the worker rather
+   than a timer. Fast stages can finish before the next animation frame. */
+#role-view { height: 100%; }
+#explorer .matches:not(:empty) { min-height: calc(100% + 50px); }
+#explorer .flow { margin-top: 13px; }
+#explorer .matches .flow { margin-top: 0; }
+#explorer .flow ~ .reply { margin-top: 6px; }
+#explorer .flow summary {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 0;
+  color: var(--muted);
+  font-size: .79rem;
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: -.012em;
+}
+#explorer .flow summary::before { content: none; }
+#explorer .flow summary::after {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid;
+  border-bottom: 1.5px solid;
+  transform: translateY(-2px) rotate(45deg);
+  margin: 0 5px 0 14px;
+}
+#explorer .flow[open] summary::after { transform: translateY(2px) rotate(225deg); }
+#explorer .flow summary:hover, #explorer .flow[open] summary { color: var(--ink); }
+.flow-step { display: flex; align-items: center; min-width: 0; overflow-wrap: anywhere; }
+.flow-step::before {
+  content: '';
+  box-sizing: border-box;
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin-right: 6px;
+  border-radius: 50%;
+  border: 1.5px solid #bdbdb6;
+}
+.flow-step:not(:last-child)::after {
+  content: '';
+  flex: none;
+  height: 1px;
+  width: clamp(12px, 3vw, 30px);
+  margin: 0 9px;
+  background: var(--line);
+}
+.flow-step[data-state=active] { color: var(--rust); }
+.flow-step[data-state=active]::before {
+  border: 1.5px solid var(--accent);
+  background: radial-gradient(circle, var(--accent) 32%, transparent 38%);
+}
+.flow-step[data-state=complete]::before {
+  border: none;
+  background: #fae8df center / 11px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 6 2.5 2.5L10 3' fill='none' stroke='%23a63310' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.flow-step[data-state=skipped]::before { background: linear-gradient(var(--muted),var(--muted)) center / 7px 1px no-repeat; }
+#explorer .flow dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 9px 18px;
+  padding: 9px 0 14px;
+  border-bottom: 1px solid var(--line);
+  margin: 0 0 14px;
+  font-size: .8rem;
+  line-height: 1.55;
+}
+#explorer .flow dt { color: var(--ink); font-weight: 550; }
+#explorer .flow dd { margin: 0; color: var(--body); overflow-wrap: anywhere; }
+#explorer .flow dd span { display: block; margin-top: 2px; }
+#explorer .flow-loading { font-size: .85rem; color: var(--muted); }
+.flow-status { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+@media (max-width: 530px) {
+  #explorer .flow summary { font-size: .75rem; }
+  .flow-step::before { width: 13px; height: 13px; margin-right: 4px; }
+  .flow-step:not(:last-child)::after { width: 12px; margin-inline: 5px; }
+  #explorer .flow summary::after { margin-left: 9px; }
+  #explorer .flow dl { grid-template-columns: 1fr; gap: 2px; }
+  #explorer .flow dd + dt { margin-top: 6px; }
+}
+@media (max-width: 370px) {
+  .flow-step:not(:last-child)::after { width: 6px; margin-inline: 4px; }
+  #explorer .flow summary { font-size: .7rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #explorer .flow summary::after { transition: transform .18s ease; }
+  .flow:is([data-phase=compose],[data-phase=done]) .flow-step[data-state=complete]::before { animation: flow-check .22s ease-out; }
+  .flow:is([data-phase=compose],[data-phase=done]) .flow-step[data-state=complete]:not(:last-child)::after { animation: flow-link .34s ease-out; }
+}
+@keyframes flow-check { from { opacity: .45; } }
+@keyframes flow-link { from { background-color: var(--accent); } }

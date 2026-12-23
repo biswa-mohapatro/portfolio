@@ -38,12 +38,18 @@ function paths(sentence) {
 
 export async function generate({question, previous, evidence, sentences}, cancelled, onPartial) {
   const chat = (role, text) => '<|im_start|>' + role + '\n' + text + '<|im_end|>\n';
-  const clean = s => s.replace(/[<>]/g, ' ').slice(0, 350);
-  const prompt = chat('system', 'Answer questions about Biswajit Mohapatro in plain English. Use these facts only. ' + evidence) +
-    (previous ? chat('user', clean(previous.question)) + chat('assistant', clean(previous.answer)) : '') +
-    chat('user', clean(question)) + '<|im_start|>assistant\n';
+  // Keep complete source claims. When the prompt is large, drop history first.
+  // Never slice away the system message or the start of the evidence.
+  const clean = s => s.replace(/[<>]/g, ' ').slice(0, 500);
+  const instruction = chat('system', 'Answer about Biswajit using only these facts. Preserve scope and qualifiers. No hiring verdict.\n' + evidence);
+  const turn = chat('user', clean(question)) + '<|im_start|>assistant\n';
+  // Follow-ups already resolved the source and selected fresh claims. Keep
+  // the subject and last request, without repeating the entire earlier reply.
+  const history = previous ? chat('user', clean(previous.question)) + chat('assistant', previous.subject) : '';
   const start = performance.now();
-  let pending = encode(prompt).slice(-480);
+  let pending = encode(instruction + history + turn);
+  if (pending.length > 480) pending = encode(instruction + turn);
+  if (pending.length > 640) return null;
   let length = 0, choices = 0;
   const used = [], output = [], cache = {};
   for (const name of decoder.inputNames.filter(n => n.startsWith('past_key_values.'))) {
