@@ -107,9 +107,23 @@ should invite a conversation with Biswajit.
 
 ## Privacy and offline use
 
-Inputs remain in the tab and are cleared on closing the dialog. The worker
-runs MiniLM with WebGPU when available and falls back to WebAssembly. The
-decoder uses WebAssembly. No API key or remote inference is involved.
+Inputs remain in the tab and are cleared on closing the dialog. MiniLM and
+SmolLM2 default to WebAssembly. No API key or remote inference is involved.
+
+The loader reads existing files from Cache Storage and downloads only missing
+or incomplete assets. It uses two concurrent transfers, or one on devices
+reporting data saver, at most 4 GB memory or at most two logical cores.
+The progress indicator reports only missing bytes. Storage failures allow
+in-memory operation. Model files still total about 191 MB on a fresh visit.
+
+When the files are saved and WebGPU is available, **Model info** offers an
+optional speed check. Separate short-lived workers time MiniLM startup, a
+sample question and a small batch of public sample requirements using the
+cached files. If WebGPU finishes more than 15% faster, the browser remembers
+that choice in local storage for future loads with the same user agent.
+A failed GPU startup retries WebAssembly. Generation always uses WebAssembly.
+Closing the dialog or submitting a request cancels a running speed check.
+
 Cache Storage holds model assets and a MiniLM index of public passages.
 A change to the text, ordering, model revision or provider rebuilds that
 index. The encoder groups similar lengths in batches of up to six and can

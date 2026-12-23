@@ -1099,6 +1099,8 @@
       <p class="ai-note">AI can make mistakes. Explore my portfolio to get to know me better.</p>
       <div id="model-options" hidden>
         <p>MiniLM finds examples. SmolLM2 writes replies using approved facts and phrases. Both run in your browser. Questions and job descriptions clear when you close.</p>
+        <button class="speed-check" type="button" hidden>Compare search speed</button>
+        <p class="speed-result" role="status"></p>
       </div>
     </div>
   </dialog>
@@ -1107,7 +1109,7 @@
   <script defer src="./assistant/search.js?v=21"></script>
   <script defer src="./assistant/conversation.js?v=21"></script>
   <script defer src="./assistant/flow.js?v=18"></script>
-  <script defer src="./assistant/ui.js?v=18"></script>
+  <script defer src="./assistant/ui.js?v=23"></script>
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
 

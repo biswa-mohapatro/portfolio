@@ -12,33 +12,70 @@ let session, vocab, vectors, backend;
 
 async function loadFiles() {
   let cache;
-  try { cache = await caches.open(cacheName); } catch { /* Run in memory only. */ }
-  const total = Object.values(sizes).reduce((sum, n) => sum + n, 0);
-  let received = 0, progress = 0;
+  try { cache = await caches.open(cacheName); } catch { /* Private browsing. */ }
   const buffers = {chat: new Uint8Array(sizes.first + sizes.second)};
-  for (const key of Object.keys(files)) {
-    const stored = await cache?.match(url(key));
-    const response = stored || await fetch(url(key), {mode: 'same-origin'});
-    if (!response.ok) throw Error('Asset unavailable');
-    const bytes = key === 'first' ? buffers.chat.subarray(0, sizes.first) :
+  const keys = Object.keys(files);
+  let cached = true;
+  async function read(key, response, progress) {
+    const bytes = key === 'first' ? buffers.chat.subarray(0,sizes.first) :
       key === 'second' ? buffers.chat.subarray(sizes.first) : new Uint8Array(sizes[key]);
     let offset = 0;
-    const reader = response.body.getReader();
-    while (true) {
-      const {done, value} = await reader.read();
-      if (done) break;
-      bytes.set(value, offset);
+    function append(value) {
+      bytes.set(value,offset);
       offset += value.length;
-      received += value.length;
-      const next = Math.floor(received / total * 100);
-      if (next > progress) self.postMessage({progress: next});
-      progress = next;
+      progress(value.length);
     }
+    if (response.body?.getReader) {
+      const reader = response.body.getReader();
+      while (true) {
+        const {done,value} = await reader.read();
+        if (done) break;
+        append(value);
+      }
+    } else append(new Uint8Array(await response.arrayBuffer()));
     if (offset !== bytes.length) throw Error('Incomplete asset');
     buffers[key] = bytes;
-    if (!stored && cache) await cache.put(url(key), new Response(bytes)).catch(() => {});
   }
-  buffers.cached = !!cache && await cache.keys().then(keys => keys.length === Object.keys(files).length).catch(() => false);
+
+  // Read cached assets serially to bound memory. Only misses use the network.
+  const missing = [];
+  self.postMessage({phase:'cache'});
+  for (const key of keys) {
+    try {
+      const saved = await cache?.match(url(key));
+      if (saved?.ok) {
+        await read(key,saved,()=>{});
+        continue;
+      }
+    } catch { /* A stale or truncated cache entry is a miss. */ }
+    missing.push(key);
+  }
+  if (missing.length) {
+    const total = missing.reduce((n,k)=>n+sizes[k],0);
+    let received = 0, percent = -1;
+    function progress(n) {
+      received += n;
+      const next = Math.floor(received / total * 100);
+      if (next !== percent) self.postMessage({phase:'download',progress:next,mb:Math.max(1,Math.round(total/1e6))});
+      percent = next;
+    }
+    progress(0);
+    const constrained = navigator.connection?.saveData || navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 2;
+    async function download() {
+      while (missing.length) {
+        const key = missing.shift();
+        const response = await fetch(url(key), {mode:'same-origin'});
+        if (!response.ok) throw Error('Asset unavailable');
+        await read(key,response,progress);
+        if (cache) {
+          try { await cache.put(url(key),new Response(buffers[key])); }
+          catch { cached = false; }
+        }
+      }
+    }
+    await Promise.all(Array.from({length:constrained ? 1 : 2},download));
+  }
+  buffers.cached = !!cache && cached;
   return buffers;
 }
 
@@ -142,27 +179,51 @@ async function indexPassages(passages) {
   return rows;
 }
 
-async function setup(passages) {
-  const {model, wasm, vocabulary, chat, config, tokens, cached} = await loadFiles();
-  vocab = new Map(new TextDecoder().decode(vocabulary).split(/\r?\n/).map((word, i) => [word, i]));
+function configure(wasm,vocabulary) {
+  vocab = new Map(new TextDecoder().decode(vocabulary).split(/\r?\n/).map((word,i)=>[word,i]));
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.wasmBinary = wasm;
   ort.env.logLevel = 'error';
-  const providers = navigator.gpu ? ['webgpu', 'wasm'] : ['wasm'];
-  for (const provider of providers) {
-    try {
-      session = await ort.InferenceSession.create(model, {executionProviders: [provider], logSeverityLevel: 3});
-      await embedBatch([tokenize('portfolio')]);
-      backend = provider === 'webgpu' ? 'WebGPU' : 'WebAssembly';
-      break;
-    } catch (error) {
-      if (provider === 'wasm') throw error;
-      if (session) await session.release();
+}
+
+async function startEncoder(model,provider) {
+  session = await ort.InferenceSession.create(model,{executionProviders:[provider],logSeverityLevel:3});
+  await embedBatch([tokenize('portfolio')]);
+  backend = provider === 'webgpu' ? 'WebGPU' : 'WebAssembly';
+}
+
+// A separate disposable worker benchmarks only public, already cached data.
+// Include startup and representative single-question and role workloads.
+async function benchmark(provider) {
+  const cache = await caches.open(cacheName);
+  const get = async key => new Uint8Array(await (await cache.match(url(key))).arrayBuffer());
+  const model = await get('model');
+  configure(await get('wasm'),await get('vocabulary'));
+  const start = performance.now();
+  await startEncoder(model,provider);
+  const samples = ['What did he deliver at Takeda?', 'How did he evaluate retrieval quality?',
+    'Build and deploy AI applications with customers on Databricks and AWS.'];
+  await encodeAll([samples[0]]);
+  await encodeAll(samples);
+  self.postMessage({ms:performance.now()-start});
+}
+
+async function setup(passages, preferGPU) {
+  const {model,wasm,vocabulary,chat,config,tokens,cached} = await loadFiles();
+  self.postMessage({phase:'init'});
+  configure(wasm,vocabulary);
+  if (preferGPU && navigator.gpu) {
+    try { await startEncoder(model,'webgpu'); }
+    catch {
+      if (session) await session.release().catch(()=>{});
+      session = null;
     }
   }
-  await initDecoder(chat, config, tokens);
+  if (!session) await startEncoder(model,'wasm');
+  await initDecoder(chat,config,tokens);
+  self.postMessage({phase:'index'});
   vectors = await indexPassages(passages);
-  self.postMessage({backend, cached});
+  self.postMessage({backend,cached,gpu:!!navigator.gpu});
 }
 
 const jobs = new Set();
@@ -173,7 +234,8 @@ self.onmessage = ({data}) => {
   if (data.id) jobs.add(data.id);
   const active = () => jobs.has(data.id);
   queue = queue.then(async () => {
-    if (data.passages) return setup(data.passages);
+    if (data.benchmark) return benchmark(data.benchmark);
+    if (data.passages) return setup(data.passages,data.preferGPU);
     if (!active()) return;
     if (data.draft) {
       const answer = await generate(data.draft, () => !active(), partial => {

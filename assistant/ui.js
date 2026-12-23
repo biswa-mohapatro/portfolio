@@ -44,6 +44,7 @@
   }
   function fail(cancelled = false) {
     clearTimeout(stalled);
+    if (!cancelled && preferGPU()) savePreference(false);
     engine?.terminate();
     engine = null;
     ready = false;
@@ -52,6 +53,58 @@
     status.textContent = cancelled ? 'Portfolio search' : 'AI unavailable · Search only';
     toggle.textContent = cancelled ? 'Resume AI' : 'Retry AI';
   }
+  const workerURL = './assistant/engine.js?v=23';
+  const speed = get('.speed-check');
+  const result = get('.speed-result');
+  const preference = 'bm-minilm-23';
+  function preferGPU() {
+    try { return localStorage.getItem(preference) === navigator.userAgent; }
+    catch { return false; }
+  }
+  function savePreference(gpu) {
+    try {
+      if (gpu) localStorage.setItem(preference,navigator.userAgent);
+      else localStorage.removeItem(preference);
+      return true;
+    } catch { return false; }
+  }
+
+  let stopBenchmark;
+  function measure(provider) {
+    return new Promise(resolve => {
+      const probe = new Worker(workerURL,{type:'module'});
+      const timeout = setTimeout(()=>finish(null),15000);
+      function finish(ms) {
+        clearTimeout(timeout);
+        probe.terminate();
+        stopBenchmark = null;
+        resolve(ms);
+      }
+      stopBenchmark = () => finish(null);
+      probe.onerror = stopBenchmark;
+      probe.onmessage = ({data}) => finish(data.ms);
+      probe.postMessage({benchmark:provider});
+    });
+  }
+  speed.onclick = async () => {
+    speed.disabled = true;
+    result.textContent = 'Testing local search speed…';
+    try {
+      const cpu = await measure('wasm');
+      const gpu = cpu && await measure('webgpu');
+      if (!cpu || !gpu) {
+        result.textContent = 'Speed check incomplete. Your settings are unchanged.';
+        return;
+      }
+      const useGPU = gpu < cpu * .85;
+      const saved = savePreference(useGPU);
+      result.textContent = 'WebAssembly ' + Math.round(cpu) + ' ms · WebGPU ' + Math.round(gpu) +
+        ' ms. ' + (saved ? (useGPU ? 'WebGPU' : 'WebAssembly') + ' selected for the next page load.' :
+        'Browser storage is unavailable.');
+    } catch { result.textContent = 'Speed check unavailable.'; }
+    finally { speed.disabled = false; }
+  };
+
   function load() {
     if (engine || toggle.hidden) return;
     attempted = true;
@@ -60,30 +113,37 @@
       options.hidden = true;
       toggle.setAttribute('aria-expanded', 'false');
       toggle.textContent = 'Cancel';
-      status.textContent = 'Loading AI · 191 MB';
-      engine = new Worker('./assistant/engine.js?v=18', {type: 'module'});
+      status.textContent = 'Checking saved models…';
+      engine = new Worker(workerURL, {type: 'module'});
       engine.onerror = () => fail();
       engine.onmessage = ({data}) => {
         if (data.failed) return fail();
         if (data.backend) {
           clearTimeout(stalled);
           ready = true;
+          if (data.backend !== 'WebGPU' && preferGPU()) savePreference(false);
+          speed.hidden = !data.cached || !data.gpu;
           for (const el of dialog.querySelectorAll('.flow-loading')) el.hidden = true;
           for (const request of requests.values()) request.start();
           intro.textContent = 'Ask about Biswajit’s work, then follow up on a project, a decision or a result. Each example links to its source.';
           status.textContent = data.cached ? 'AI ready · SmolLM2' : 'AI ready · This session only';
           toggle.textContent = 'Model info';
           get('#model-options p').textContent = 'MiniLM (' + data.backend + ') finds examples. SmolLM2 (WebAssembly) writes replies within a vocabulary of reviewed phrases. Portfolio excerpts are labelled separately. Closing clears the conversation.';
-        } else if (data.progress) {
+        } else if (data.phase) {
           loadingProgress();
-          status.textContent = data.progress < 100 ? 'Loading AI · 191 MB · ' + data.progress + '%' : 'Preparing models…';
+          status.textContent = {
+            cache:'Reading saved models…',
+            download:'Downloading ' + data.mb + ' MB · ' + data.progress + '%',
+            init:'Starting AI on this device…',
+            index:'Preparing portfolio search…'
+          }[data.phase];
         } else {
           const request = requests.get(data.id);
           if (data.partial !== undefined) return request?.onPartial?.(data.partial);
           request?.finish(data.answer || data.scores);
         }
       };
-      engine.postMessage({passages});
+      engine.postMessage({passages,preferGPU:preferGPU()});
     } catch { fail(); }
   }
   function infer(input, signal, onPartial) {
@@ -121,6 +181,7 @@
   toggle.onclick = () => {
     if (!engine) return load();
     if (!ready) return fail(true);
+    stopBenchmark?.();
     options.hidden = !options.hidden;
     toggle.setAttribute('aria-expanded', String(!options.hidden));
   };
@@ -130,6 +191,7 @@
     status.textContent = site ? 'Local keyword search' : 'Local keyword search · AI needs HTTPS or localhost.';
   }
   function changeMode(mode) {
+    stopBenchmark?.();
     const isRole = mode === 'role';
     dialog.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
     get('#ask-view').hidden = ask.hidden = isRole;
@@ -152,6 +214,7 @@
   get('.dismiss').onclick = () => dialog.close();
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => {
+    stopBenchmark?.();
     previous = null;
     for (const controller of flows.values()) controller.abort();
     flows.clear();
@@ -436,6 +499,7 @@
     const text = field.value.trim();
     const button = form.querySelector('button[type="submit"]');
     if (!text || button.disabled) return field.focus();
+    stopBenchmark?.();
     const start = performance.now();
     const controller = new AbortController();
     flows.set(form,controller);
